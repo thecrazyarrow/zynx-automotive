@@ -1,0 +1,152 @@
+<!--
+  ZYNX Automotive : product first.
+  Custom fabricated, precision-engineered parts for motorcycles and cars.
+
+  Files:
+    index.html          this page (all the words and product drawings are here)
+    assets/style.css    the look
+    assets/favicon.svg  the tab icon
+
+  (The product lineup was removed; the hero drawing is the only product shown.)
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ZYNX Automotive | Where did you get that?</title>
+  <meta name="description" content="ZYNX Automotive designs and fabricates custom, precision-engineered parts for motorcycles and cars, the kind you won't find anywhere else.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="ZYNX Automotive | Where did you get that?">
+  <meta property="og:description" content="Custom fabricated, precision-engineered parts for motorcycles and cars. Found nowhere else.">
+  <meta name="theme-color" content="#0a0b0a">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/style.css">
+  <script>document.documentElement.classList.add('js');</script>
+</head>
+
+<body>
+  <!-- THE LOGO (assets/logo.svg), drawn once here and reused with <use href="#...">.
+       #zynx-logo = the full logo, #zynx-emblem = just the wave, #zynx-word = just the letters ZYNX.
+       It takes the colour of whatever it sits in (fill / stroke set in style.css). -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="zynx-logo" viewBox="64 93 528 439"><g fill-rule="evenodd">
+    <path d="M262.75 357.0 C251.95 337.33 247.42 313.81 247.22 291.50 C246.93 259.78 260.21 231.21 280.60 207.50 C307.97 175.66 346.60 151.01 385.50 135.90 C406.69 127.67 416.49 125.75 438.60 121.90 A259.77 259.77 0 0 0 68.47 357.0 Z"/>
+    <path d="M588.00 357.0 A259.77 259.77 0 0 0 534.00 198.50 C520.60 181.11 501.71 166.15 481.51 157.50 C457.59 147.26 420.48 142.63 401.00 163.80 C491.54 180.56 466.06 311.72 396.50 296.90 C380.76 293.55 369.16 278.93 369.55 262.50 C370.05 241.21 386.44 233.53 405.20 231.70 C398.46 222.74 390.99 216.10 379.50 214.25 C353.95 210.14 330.96 226.08 316.50 245.76 C304.88 261.57 297.14 279.64 292.11 298.50 C286.16 320.80 285.43 334.10 284.50 357.00 Z"/>
+    <path d="M68.56 386.07 L172.17 386.07 L172.17 407.00 L153.65 407.00 L114.25 452.83 L172.17 452.83 L172.17 473.50 L68.56 473.50 L68.56 452.83 L86.93 452.83 L126.22 407.00 L68.56 407.00 Z"/>
+    <path d="M201.73 386.07 L229.22 386.07 L257.92 419.14 L286.63 386.07 L314.06 386.07 L268.30 438.94 L268.30 473.50 L247.50 473.50 L247.50 438.88 Z"/>
+    <path d="M343.50 386.07 L369.03 386.07 L426.70 448.13 L426.70 386.07 L447.50 386.07 L447.50 473.50 L421.82 473.50 L364.17 411.39 L364.17 473.50 L343.50 473.50 Z"/>
+    <path d="M477.41 386.07 L505.92 386.07 L532.83 414.62 L559.71 386.07 L588.23 386.07 L547.08 429.83 L588.22 473.50 L559.68 473.50 L532.80 445.02 L506.03 473.50 L477.46 473.50 L518.57 429.81 Z"/>
+    <path d="M68.65 528.03 L82.93 500.50 L85.25 500.50 L99.53 528.03 L93.25 528.03 L91.00 523.70 L77.18 523.70 L74.93 528.03 Z M84.17 510.57 L88.11 518.50 L80.07 518.50 Z"/>
+    <path d="M128.07 500.50 L133.93 500.50 L133.93 517.43 L139.43 522.93 L145.27 522.93 L150.50 517.70 L150.50 500.50 L156.17 500.50 L156.17 520.16 L148.30 528.03 L136.46 528.03 L128.07 519.64 Z"/>
+    <path d="M184.50 500.50 L212.70 500.50 L212.70 506.17 L201.30 506.17 L201.30 528.03 L195.83 528.03 L195.83 506.17 L184.50 506.17 Z"/>
+    <path d="M249.70 500.50 L260.10 500.50 L269.00 509.40 L269.00 519.67 L260.63 528.03 L249.03 528.03 L240.93 519.93 L240.93 509.27 Z M252.16 506.17 L246.70 511.64 L246.70 517.70 L251.93 522.93 L257.74 522.93 L263.17 517.50 L263.17 511.57 L257.77 506.17 Z"/>
+    <path d="M297.17 500.50 L304.29 500.50 L313.40 512.89 L322.26 500.50 L329.50 500.50 L329.50 528.03 L323.83 528.03 L323.83 508.23 L313.32 522.82 L302.93 508.34 L302.93 528.03 L297.17 528.03 Z"/>
+    <path d="M366.30 500.50 L377.00 500.50 L385.83 509.33 L385.83 519.84 L377.63 528.03 L366.03 528.03 L357.83 519.83 L357.83 508.97 Z M369.03 506.17 L363.50 511.70 L363.50 517.50 L368.93 522.93 L374.67 522.93 L380.07 517.53 L380.07 511.57 L374.67 506.17 Z"/>
+    <path d="M414.07 500.50 L442.07 500.50 L442.07 506.17 L431.00 506.17 L431.00 528.03 L425.17 528.03 L425.17 506.17 L414.07 506.17 Z"/>
+    <path d="M470.30 500.50 L476.07 500.50 L476.07 528.03 L470.30 528.03 Z"/>
+    <path d="M504.46 500.50 L510.84 500.50 L520.25 518.35 L529.49 500.50 L535.94 500.50 L521.70 528.00 L518.72 528.00 Z"/>
+    <path d="M564.17 500.50 L588.02 500.50 L588.02 506.17 L570.00 506.17 L570.00 511.83 L585.17 511.83 L585.17 517.30 L570.00 517.30 L570.00 522.93 L588.02 522.93 L588.02 528.03 L564.17 528.03 Z"/>
+    </g></symbol>
+    <symbol id="zynx-emblem" viewBox="64 93 528 268"><g fill-rule="evenodd">
+    <path d="M262.75 357.0 C251.95 337.33 247.42 313.81 247.22 291.50 C246.93 259.78 260.21 231.21 280.60 207.50 C307.97 175.66 346.60 151.01 385.50 135.90 C406.69 127.67 416.49 125.75 438.60 121.90 A259.77 259.77 0 0 0 68.47 357.0 Z"/>
+    <path d="M588.00 357.0 A259.77 259.77 0 0 0 534.00 198.50 C520.60 181.11 501.71 166.15 481.51 157.50 C457.59 147.26 420.48 142.63 401.00 163.80 C491.54 180.56 466.06 311.72 396.50 296.90 C380.76 293.55 369.16 278.93 369.55 262.50 C370.05 241.21 386.44 233.53 405.20 231.70 C398.46 222.74 390.99 216.10 379.50 214.25 C353.95 210.14 330.96 226.08 316.50 245.76 C304.88 261.57 297.14 279.64 292.11 298.50 C286.16 320.80 285.43 334.10 284.50 357.00 Z"/>
+    </g></symbol>
+    <symbol id="zynx-word" viewBox="64 382 528 96">
+    <path d="M68.56 386.07 L172.17 386.07 L172.17 407.00 L153.65 407.00 L114.25 452.83 L172.17 452.83 L172.17 473.50 L68.56 473.50 L68.56 452.83 L86.93 452.83 L126.22 407.00 L68.56 407.00 Z"/>
+    <path d="M201.73 386.07 L229.22 386.07 L257.92 419.14 L286.63 386.07 L314.06 386.07 L268.30 438.94 L268.30 473.50 L247.50 473.50 L247.50 438.88 Z"/>
+    <path d="M343.50 386.07 L369.03 386.07 L426.70 448.13 L426.70 386.07 L447.50 386.07 L447.50 473.50 L421.82 473.50 L364.17 411.39 L364.17 473.50 L343.50 473.50 Z"/>
+    <path d="M477.41 386.07 L505.92 386.07 L532.83 414.62 L559.71 386.07 L588.23 386.07 L547.08 429.83 L588.22 473.50 L559.68 473.50 L532.80 445.02 L506.03 473.50 L477.46 473.50 L518.57 429.81 Z"/>
+    </symbol>
+  </svg>
+
+  <header class="bar">
+    <a class="brand" href="#top" aria-label="ZYNX Automotive, back to top">
+      <svg class="logo" viewBox="0 0 528 439" aria-hidden="true"><use href="#zynx-logo"/></svg>
+    </a>
+    <a class="bar-link" href="#process">How it's made</a>
+  </header>
+
+  <main id="top">
+    <!-- ============ 1. THE REACTION ============ -->
+    <section class="hero">
+      <svg class="ghost" viewBox="0 0 528 96" aria-hidden="true"><use href="#zynx-word"/></svg>
+      <div class="wrap hero-grid">
+        <div class="hero-text">
+          <p class="eyebrow"><span class="dot"></span>Custom fabricated parts</p>
+          <h1>Where did you<br>get <span>that?</span></h1>
+          <p class="lead"><strong>From us.</strong> Custom fabricated, precision-engineered parts for motorcycles and cars. Made as a one-off or by the thousand, and found nowhere else.</p>
+          <a class="scroll-cue" href="#process">How it's made</a>
+        </div>
+
+        <!-- The flagship: ZX-01, drawn line by line (animation in style.css) -->
+        <figure class="hero-product">
+          <svg class="drawing draw-now" viewBox="0 0 400 420" role="img" aria-label="Technical drawing of the ZX-01 velocity stack">
+            <g class="ln">
+              <ellipse cx="200" cy="92" rx="118" ry="20"/>
+              <path d="M82 92 Q86 112 104 128 C140 168 152 228 152 318"/>
+              <path d="M318 92 Q314 112 296 128 C260 168 248 228 248 318"/>
+              <rect x="114" y="318" width="172" height="20" rx="3"/>
+              <path class="thin" d="M170 318 C170 250 160 190 128 140"/>
+              <path class="thin" d="M230 318 C230 250 240 190 272 140"/>
+              <path class="thin dash" d="M200 50 V372"/>
+              <path class="thin" d="M136 318 V338 M264 318 V338"/>
+            </g>
+            <g class="dim">
+              <path d="M82 52 H318 M82 44 V60 M318 44 V60"/>
+              <path class="fill" d="M82 52 l10 -4 v8 z M318 52 l-10 -4 v8 z"/>
+              <text x="200" y="40">Ø 236 BELL</text>
+              <path d="M152 360 H248 M152 352 V368 M248 352 V368"/>
+              <path class="fill" d="M152 360 l10 -4 v8 z M248 360 l-10 -4 v8 z"/>
+              <text x="200" y="388">Ø 96 THROAT</text>
+              <path d="M296 128 L340 170 H372"/>
+              <text x="372" y="164" class="end">R18 ROLL</text>
+            </g>
+          </svg>
+          <figcaption><span class="code">ZX-01</span> Velocity stack</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- ============ 3. HOW A PART IS MADE ============ -->
+    <section class="process" id="process" aria-labelledby="process-title">
+      <div class="wrap">
+        <h2 id="process-title" class="section-title">How a part is made.</h2>
+        <ol class="steps">
+          <li><span class="num">01</span><h3>Measure</h3><p>Exact dimensions from your machine, or the original part reverse-engineered when no drawing exists.</p></li>
+          <li><span class="num">02</span><h3>Engineer</h3><p>Designed in CAD and stress-tested before a single part is made.</p></li>
+          <li><span class="num">03</span><h3>Fabricate</h3><p>Made in-house, in the material the job demands.</p></li>
+          <li><span class="num">04</span><h3>Fit</h3><p>Checked against the machine, not just the drawing.</p></li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ============ 4. SCALE ============ -->
+    <section class="scale" aria-labelledby="scale-title">
+      <div class="wrap">
+        <p class="scale-figure" aria-hidden="true">1<span>→</span>1000</p>
+        <h2 id="scale-title">From a single prototype to full production runs.</h2>
+        <p class="lead">Every part held to the same tolerance, whether it's the first or the thousandth.</p>
+      </div>
+    </section>
+
+    <!-- ============ 5. SOON ============ -->
+    <section class="soon">
+      <div class="wrap">
+        <p class="eyebrow"><span class="dot pulse"></span>Status</p>
+        <h2>Orders open soon.</h2>
+        <p class="lead">Next time someone asks where you got it, you'll have an answer.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <span class="foot-brand"><svg class="logo" viewBox="0 0 528 268" aria-hidden="true"><use href="#zynx-emblem"/></svg>© 2026 ZYNX Automotive</span>
+    <span>Custom fabricated. Precisely engineered.</span>
+  </footer>
+
+</body>
+</html>

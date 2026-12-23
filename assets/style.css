@@ -1,0 +1,246 @@
+/* ZYNX Automotive : the look.
+   Black canvas, two colours: dark GREEN for the lines and structure, BURNT GOLD
+   for everything that matters. A warm cream keeps the text easy to read. */
+
+:root {
+  --bg: #0a0b0a;          /* black */
+  --surface: #101211;     /* panels: a breath lighter than black */
+  --line: #1c3a26;        /* dark green hairlines */
+  --text: #f2eadc;        /* warm cream */
+  --muted: #939c96;       /* grey with a hint of green: secondary text */
+  --accent: #c9962e;      /* burnt gold: the highlight colour */
+  --accent-rgb: 201, 150, 46;
+  --green: #2f7a45;       /* dark green: lines, numbers, bullets, dots */
+  --green-rgb: 47, 122, 69;
+  --wrap: 1200px;
+  --gutter: clamp(16px, 4vw, 48px);
+  --sans: 'Space Grotesk', 'Segoe UI', Arial, sans-serif;
+  --mono: 'IBM Plex Mono', Consolas, monospace;
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 1rem;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+/* a faint engineering grid behind everything */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background-image:
+    linear-gradient(rgba(var(--green-rgb), 0.12) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(var(--green-rgb), 0.12) 1px, transparent 1px);
+  background-size: 48px 48px;
+  -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 30%, #000 30%, transparent 85%);
+  mask-image: radial-gradient(ellipse 80% 70% at 50% 30%, #000 30%, transparent 85%);
+}
+h1, h2, h3, p { margin: 0; }
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 4px; }
+::selection { background: var(--accent); color: var(--bg); }
+
+.wrap { width: min(100% - 2 * var(--gutter), var(--wrap)); margin-inline: auto; }
+
+/* ---------- top bar ---------- */
+.bar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px var(--gutter);
+  background: rgba(10, 11, 10, 0.86);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--line);
+}
+.brand { display: inline-flex; align-items: center; gap: 12px; text-decoration: none; color: var(--text); }
+.logo { display: block; height: 56px; width: auto; fill: currentColor; }
+.wm-sub { font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); }
+.bar-link { font-family: var(--mono); font-size: 0.75rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); text-decoration: none; transition: color 0.2s; }
+.bar-link:hover { color: var(--accent); }
+
+/* ---------- shared bits ---------- */
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); box-shadow: 0 0 12px rgba(var(--green-rgb), 0.8); }
+.dot.pulse { animation: pulse 1.8s ease-in-out infinite; }
+@keyframes pulse { 50% { opacity: 0.35; box-shadow: none; } }
+.lead { color: var(--muted); font-size: clamp(1.05rem, 1.6vw, 1.25rem); max-width: 38em; }
+.section-title {
+  font-size: clamp(1.8rem, 4vw, 3rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  margin-bottom: clamp(28px, 4vw, 48px);
+}
+section { padding-block: clamp(72px, 12vw, 160px); border-top: 1px solid var(--line); }
+
+/* ---------- 1. the idea ---------- */
+.hero { position: relative; border-top: 0; min-height: calc(100svh - 64px); display: grid; align-items: center; overflow: hidden; }
+.hero h1 {
+  margin-block: 22px 26px;
+  font-size: clamp(2.6rem, 6.6vw, 6rem);
+  font-weight: 700;
+  line-height: 0.98;
+  letter-spacing: -0.035em;
+}
+.hero h1 span { color: var(--accent); }
+.ghost {                                   /* the giant outlined word ZYNX (the logo's own letters) behind the first screen */
+  position: absolute;
+  left: 50%;
+  bottom: 3vh;
+  transform: translateX(-50%);
+  width: min(94vw, 1500px);
+  height: auto;
+  fill: none;
+  stroke: rgba(var(--green-rgb), 0.5);
+  stroke-width: 0.6;
+  stroke-linejoin: miter;
+  pointer-events: none;
+  z-index: -1;
+}
+.hero .lead strong { color: var(--text); font-weight: 500; }
+.scroll-cue {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 40px;
+  font-family: var(--mono);
+  font-size: 0.82rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--text);
+  padding: 14px 22px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  transition: border-color 0.2s, color 0.2s;
+}
+.scroll-cue::after { content: '↓'; color: var(--accent); }
+.scroll-cue:hover { border-color: var(--accent); color: var(--accent); }
+
+/* the drawing beside the headline: lines draw themselves in, then the dimensions appear */
+.hero-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.65fr); align-items: center; gap: clamp(24px, 5vw, 72px); }
+.hero-product { margin: 0; justify-self: end; width: 100%; max-width: 440px; }
+.hero-product figcaption, .code { font-family: var(--mono); font-size: 0.8rem; letter-spacing: 0.12em; text-transform: uppercase; }
+.hero-product figcaption { margin-top: 10px; text-align: center; color: var(--muted); }
+.code { color: var(--accent); margin-inline-end: 10px; }
+
+/* Technical drawings. Lines draw themselves in, then the measurements fade in.
+   The hero one (.draw-now) starts straight away. */
+.drawing { display: block; width: 100%; overflow: visible; }
+.drawing .ln { fill: none; stroke: var(--text); stroke-width: 1.6; }
+.drawing .thin { stroke-width: 0.8; stroke: var(--green); }
+.drawing .mesh { stroke: var(--muted); }
+.drawing .dash { stroke-dasharray: 10 6 2 6; }
+.drawing .dim { fill: none; stroke: var(--accent); stroke-width: 1.2; }
+.drawing .dim .fill { fill: var(--accent); stroke: none; }
+.drawing text { fill: var(--accent); stroke: none; font-family: var(--mono); font-size: 13px; letter-spacing: 0.06em; text-anchor: middle; }
+.drawing text.end { text-anchor: end; }
+.js .drawing .ln > :not(.dash):not(g) { stroke-dasharray: 1000; stroke-dashoffset: 1000; }
+.js .drawing .ln > g, .js .drawing .dash, .js .drawing .dim { opacity: 0; }
+.js .drawing.draw-now .ln > :not(.dash):not(g),
+.js .drawing.in .ln > :not(.dash):not(g) { animation: draw 2s cubic-bezier(0.6, 0, 0.2, 1) forwards; }
+.js .drawing.draw-now .ln > :nth-child(n+2), .js .drawing.in .ln > :nth-child(n+2) { animation-delay: 0.25s; }
+.js .drawing.draw-now .ln > :nth-child(n+4), .js .drawing.in .ln > :nth-child(n+4) { animation-delay: 0.5s; }
+.js .drawing.draw-now .ln > g, .js .drawing.in .ln > g,
+.js .drawing.draw-now .dash, .js .drawing.in .dash { animation: fade 1s ease 0.5s forwards; }
+.js .drawing.draw-now .dim, .js .drawing.in .dim { animation: fade 0.8s ease 1.6s forwards; }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+@keyframes fade { to { opacity: 1; } }
+
+/* ---------- 3. process ---------- */
+.steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-top: 1px solid var(--line);
+}
+.steps li { padding: 28px 24px 8px 0; border-inline-end: 1px solid var(--line); }
+.steps li:not(:first-child) { padding-inline-start: 24px; }
+.steps li:last-child { border-inline-end: 0; }
+.num { font-family: var(--mono); font-size: 0.8rem; color: var(--green); }
+.steps h3 { font-size: 1.4rem; font-weight: 700; letter-spacing: -0.01em; margin-block: 10px 8px; }
+.steps p { color: var(--muted); }
+
+/* ---------- 4. scale ---------- */
+.scale { text-align: center; }
+.scale .wrap { display: grid; justify-items: center; gap: 18px; }
+.scale-figure {
+  font-size: clamp(4rem, 16vw, 12rem);
+  font-weight: 700;
+  letter-spacing: -0.05em;
+  line-height: 0.9;
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--text);
+}
+.scale-figure span { -webkit-text-stroke: 0; color: var(--accent); margin-inline: 0.12em; font-size: 0.6em; vertical-align: 0.18em; }
+.scale h2 { font-size: clamp(1.5rem, 3.4vw, 2.6rem); font-weight: 700; letter-spacing: -0.02em; line-height: 1.15; max-width: 18em; }
+.scale .lead { margin-inline: auto; }
+
+/* ---------- 5. soon ---------- */
+.soon { text-align: center; }
+.soon .lead { margin: 20px auto 0; }
+.soon h2 { margin-top: 18px; font-size: clamp(2.2rem, 6vw, 4.5rem); font-weight: 700; letter-spacing: -0.03em; }
+
+/* ---------- footer ---------- */
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 24px;
+  padding: 28px var(--gutter);
+  border-top: 1px solid var(--line);
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+.foot-brand { display: inline-flex; align-items: center; gap: 12px; }
+.foot-brand .logo { height: 16px; color: var(--accent); }
+.hero { isolation: isolate; }
+
+/* ---------- smaller screens ---------- */
+@media (max-width: 1000px) {
+}
+@media (max-width: 900px) {
+  .hero-grid { grid-template-columns: 1fr; }
+  .hero-product { justify-self: center; max-width: 300px; order: -1; }
+  .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .steps li:nth-child(2) { border-inline-end: 0; }
+  .steps li:nth-child(3) { padding-inline-start: 0; }
+  .steps li:nth-child(n+3) { border-top: 1px solid var(--line); }
+}
+@media (max-width: 640px) {
+  .logo { height: 46px; }
+  .steps { grid-template-columns: 1fr; }
+  .steps li, .steps li:not(:first-child) { padding-inline: 0; border-inline-end: 0; }
+  .steps li + li { border-top: 1px solid var(--line); }
+  .ghost { width: 140vw; bottom: 2vh; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .dot.pulse { animation: none; }
+  .js .drawing .ln > *, .js .drawing .dash, .js .drawing .dim { animation: none !important; stroke-dashoffset: 0; opacity: 1; }
+}
