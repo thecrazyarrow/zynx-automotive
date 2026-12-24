@@ -161,6 +161,13 @@ section { padding-block: clamp(72px, 12vw, 160px); border-top: 1px solid var(--l
 @keyframes draw { to { stroke-dashoffset: 0; } }
 @keyframes fade { to { opacity: 1; } }
 
+/* ---------- 2. why we exist ---------- */
+.why { background: var(--bg); position: relative; }
+.why h2 { font-size: clamp(2.5rem, 8vw, 7.2rem); font-weight: 700; letter-spacing: -0.035em; line-height: 0.98; max-width: 10.5em; text-wrap: balance; }
+.why h2 span { color: var(--accent); }
+.why-text { display: grid; gap: 18px; max-width: 30em; margin: clamp(32px, 5vw, 64px) 0 0 auto; font-size: clamp(1.1rem, 1.7vw, 1.4rem); color: var(--muted); }
+.why-text strong { color: var(--text); font-weight: 500; }
+
 /* ---------- 3. process ---------- */
 .steps {
   list-style: none;
