@@ -11,6 +11,9 @@
   var root = document.documentElement;
   var still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  /* the stacked layout: same test as the last big @media block in style.css */
+  var stacked = matchMedia('(max-width: 900px) and (orientation: portrait)');
+
   /* ---------- small maths ---------- */
   var clamp = function (x, a, b) { return Math.min(b, Math.max(a, x)); };
   var mix = function (a, b, t) { return a + (b - a) * t; };
@@ -348,8 +351,8 @@
     return now + (to - now) * (1 - Math.exp(-dt * 14));
   }
   /* true when this picture is already on the canvas */
-  function same(s, v) {
-    var key = [v.toFixed(4), s.canvas.clientWidth, s.canvas.clientHeight, window.devicePixelRatio].join();
+  function same(s, v, extra) {
+    var key = [v.toFixed(4), extra, s.canvas.clientWidth, s.canvas.clientHeight, window.devicePixelRatio].join();
     if (key === s.key) return true;
     s.key = key; return false;
   }
@@ -383,19 +386,22 @@
 
   /* ---------- 1. hero ---------- */
   function hero(s, run) {
-    var p = -1, nozzle = printer(s);
+    var p = -1, nozzle = printer(s), words = run.querySelector('.hero-text');
     play(s.canvas, function (t, dt) {
       var r = run.getBoundingClientRect(), room = r.height - s.canvas.clientHeight;
       var to = still ? 1 : clamp((s.canvas.getBoundingClientRect().top - r.top) / Math.max(1, room), 0, 1);
       p = p < 0 ? to : follow(p, to, dt);
-      if (same(s, p)) return;
+      var narrow = stacked.matches, box = s.canvas.getBoundingClientRect(), w = words.getBoundingClientRect();
+      var free = Math.round(w.top - box.top);       // stacked: the space above the words
+      if (same(s, p, narrow ? free : Math.round(w.right))) return;
       s.begin();
-      var narrow = s.w < 900;
-      camera(s, 0.5, narrow ? Math.max(13.5, 6.9 * s.h / s.w) : 7.3, 0, 0);
+      var size = narrow ? Math.min(free * 0.9, s.w * 1.12) : Math.min(s.h * 0.86, (s.w - w.left - words.offsetWidth * 0.86) * 1.12);
+      var dist = 3.06 * s.h / (0.5107 * size);
+      camera(s, 0.5, dist, 0, 0);
       var m = mul(rotZ(-0.42), mul(rotX(0.62), mul(rotY(0.5 + p * 1.1), move(0, -1.35, 0))));
       var done = clamp(0.42 + p / 0.75 * 0.58, 0, 1), high = layers(done * TOP), spot = (0.62 + p * 5) % 1;
       s.set({
-        uModel: m, uShift: narrow ? [0.02, 0.51] : [0.48, 0.02], uLight: p * 0.35,
+        uModel: m, uShift: narrow ? [0.02, 1 - free / s.h] : [0.48, 0.02], uLight: p * 0.35,
         uCut: done < 1 ? high : 9, uNozzle: spot, uDraw: 0.7, uMesh: 0.6
       });
       s.metal(s.part);
@@ -414,7 +420,7 @@
     var dims = section.querySelector('.dims'), u = -1, a, turn;
     var bell = dims.querySelector('.d-bell'), throat = dims.querySelector('.d-throat');
     function target() {                             // 0..5 : which step is level with the reading line
-      var line = innerHeight * (innerWidth < 900 ? 0.77 : 0.5), mids = steps.map(function (li) {
+      var line = innerHeight * (stacked.matches ? 0.77 : 0.5), mids = steps.map(function (li) {
         var r = li.getBoundingClientRect(); return r.top + Math.min(r.height, innerHeight * 0.4) / 2;
       });
       if (line <= mids[0]) return 0;
@@ -440,6 +446,7 @@
       var cut = k <= 0 ? -0.02 : k >= 1 ? 9 : layers(k * TOP), spot = (0.2 + k * 8) % 1;
       var room = ease(2.2, 2.6, u) * (1 - ease(4.4, 4.8, u));
       var dist = (mix(8.2, 11, fit) + room * 2) * Math.max(1, 0.92 * s.h / s.w);
+      dist *= mix(Math.max(1, 0.72 * s.h / (s.h - 128)), 1, ease(0.15, 1, a));   // short screens: room for the measurements
       var cam = camera(s, 0.44, dist, tilt, mix(1.2, 0.5, fit));
       turn = 0.3 + u * 0.7;
       s.set({
@@ -489,7 +496,8 @@
 
   /* ---------- 3. scale ---------- */
   function scale(s, section) {
-    var gl = s.gl, spots = [], i, j, seen = -1, MAX = 1000, out = section.querySelector('.count');
+    var gl = s.gl, spots = [], i, j, seen = -1, MAX = 1000, out = section.querySelector('.count'),
+      words = section.querySelector('.wrap');
     for (i = -26; i <= 26; i++) for (j = 0; j < 46; j++) {
       var x = (i + (j % 2 ? 0.5 : 0)) * 2.9, z = -j * 2.5;
       spots.push([x, 0, z, 0, Math.hypot(x, z * 0.8)]);
@@ -508,13 +516,30 @@
     play(s.canvas, function (t, dt) {
       var r = section.getBoundingClientRect(), to = clamp(-r.top / Math.max(1, r.height - innerHeight) * 1.2, 0, 1);
       p = p < 0 ? to : follow(p, to, dt);
-      if (same(s, p)) return;                       // nothing moved: leave the last picture up
+      var under = words.getBoundingClientRect().bottom - s.canvas.getBoundingClientRect().top;
+      if (same(s, p, Math.round(under))) return;    // nothing moved: leave the last picture up
       var n = Math.max(1, Math.round(Math.pow(MAX, p)));
       if (n !== seen) { out.textContent = n; seen = n; }
       s.begin();
       var e = ease(0, 1, p);
-      camera(s, 0.6, mix(11.5, 30, e) * Math.max(1, mix(0.9, 0.8, e) * Math.sqrt(s.h / s.w)), mix(0.3, s.w < 900 ? 0.36 : 0.27, e), mix(1.2, 0, e));
-      s.set({ uModel: rotY(0.4), uShift: [0, mix(-0.46, s.w < 900 ? -0.78 : -0.72, e)], uFade: mix(60, 135, e), uSimple: n > 40 ? 1 : 0, uSmooth: 9, uLight: mix(-0.3, 0.35, p) });
+      var tall = stacked.matches, dist = mix(11.5, 30, e) * Math.max(1, mix(0.9, 0.8, e) * Math.sqrt(s.h / s.w));
+      var pitch = mix(0.3, tall ? 0.36 : 0.27, e), shift = mix(-0.46, tall ? -0.78 : -0.72, e);
+      /* keep the parts between the words and the bottom of the screen: flatten the view until they
+         fit, then slide it down. back = how far away the last row is */
+      var back = Math.min(112, Math.sqrt(3.7 * (Math.pow(MAX, p) - 1)) / 0.8);
+      var roof = 1 - 2 * (under + s.h * 0.025) / s.h, cam, high, low;
+      var at = function (y, z) { return (cam[5] * y + cam[9] * z + cam[13]) / (cam[7] * y + cam[11] * z + cam[15]); };
+      for (i = 0; i < 6; i++) {
+        cam = camera(s, 0.6, dist, pitch, mix(1.2, 0, e));
+        high = Math.max(at(2.4, 0), at(2.4, -back)); low = at(-0.1, 0.9);
+        var over = (high - low) / (roof + 0.96);
+        if (over <= 1) break;
+        if (p > 0.3) pitch *= Math.max(0.6, 1 / over);
+        dist *= 1 + (over - 1) * (p > 0.3 ? 0.35 : 1);
+      }
+      shift = Math.min(shift, roof - high);
+      if (low + shift < -0.96) shift = Math.min(roof - high, -0.96 - low);
+      s.set({ uModel: rotY(0.4), uShift: [0, shift], uFade: mix(60, 135, e) * Math.max(1, dist / 36), uSimple: n > 40 ? 1 : 0, uSmooth: 9, uLight: mix(-0.3, 0.35, p) });
       gl.enable(gl.DEPTH_TEST); gl.disable(gl.BLEND); s.set({ uMode: 0 });
       gl.bindVertexArray(s.part.vao);
       gl.drawElementsInstanced(gl.TRIANGLES, s.part.n, gl.UNSIGNED_INT, 0, n);
