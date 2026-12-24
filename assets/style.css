@@ -209,6 +209,13 @@ section { padding-block: clamp(72px, 12vw, 160px); border-top: 1px solid var(--l
 .scale h2 { font-size: clamp(1.5rem, 3.4vw, 2.6rem); font-weight: 700; letter-spacing: -0.02em; line-height: 1.15; max-width: 18em; }
 .scale .lead { margin-inline: auto; text-wrap: balance; }
 
+/* ---------- the founder's reason ---------- */
+.story .wrap { display: grid; grid-template-columns: minmax(0, 0.55fr) minmax(0, 1.45fr); gap: 32px clamp(24px, 5vw, 72px); }
+.story h2 { font-size: clamp(1.25rem, 1.8vw, 1.5rem); font-weight: 500; line-height: 1.3; color: var(--accent); padding-top: 0.5em; }
+.story-text { display: grid; gap: 0.7em; font-size: clamp(1.7rem, 3vw, 2.7rem); font-weight: 500; letter-spacing: -0.025em; line-height: 1.16; text-wrap: pretty; }
+.story-text strong { font-weight: 700; color: var(--accent); }
+@media (max-width: 760px) { .story .wrap { grid-template-columns: 1fr; } }
+
 /* ---------- 5. soon ---------- */
 .soon { text-align: center; padding-bottom: clamp(32px, 5vw, 64px); }
 .soon .lead { margin: 20px auto 0; }
