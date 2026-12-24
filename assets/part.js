@@ -159,7 +159,8 @@
   }
   /* printed plastic: soft light, a satin sheen, and a ridge for every layer.
      To change the filament, change the two colours. */
-  const vec3 FILAMENT=vec3(.86,.35,.022), FILAMENT2=vec3(.06,.066,.067);   // burnt gold, graphite
+  const vec3 FILAMENT=vec3(.150,.002,.013), FILAMENT2=vec3(.06,.066,.067);   // metallic burgundy, graphite
+  const vec3 SHEEN=vec3(.66,.012,.052);                                       // the colour of the burgundy's metallic shine
   const float LAYER=.03;
   vec3 printed(vec3 N, vec3 V){
     float flat_ = smoothstep(.93,.99,abs(N.y));
@@ -181,8 +182,16 @@
     vec3 col = mix(FILAMENT2, FILAMENT, vGold)*batch*light*groove;
     float fr = .045+.10*sm+.5*pow(1.-clamp(dot(n,V),0.,1.),5.);
     vec3 H1=normalize(key+V), H2=normalize(rim+V);
-    col += CREAM*(pow(max(dot(n,H1),0.),mix(42.,150.,sm))*mix(.75,1.3,sm) + pow(max(dot(n,H2),0.),30.)*.4)*groove;
-    col += studio(reflect(-V,n))*(fr+.03)*groove;
+    col += CREAM*(pow(max(dot(n,H1),0.),mix(42.,150.,sm))*mix(.75,1.3,sm)*mix(1.,.6,vGold) + pow(max(dot(n,H2),0.),30.)*mix(.4,.12,vGold))*groove;
+    vec3 up = normalize(cross(N, normalize(vec3(-vL.z,0,vL.x)+1e-5)));
+    vec3 shine = (studio(reflect(-V,n)) + studio(reflect(-V,normalize(n+up*.13))) + studio(reflect(-V,normalize(n-up*.13))))/3.;
+    vec3 cell = floor(vL*95.);                                 // metal flake: tiny mirrors, each tilted its own way
+    float glint = pow(fract(sin(dot(cell,vec3(127.1,311.7,74.7)))*43758.5453),14.)*(1.-smoothstep(.5,1.4,length(fwidth(vL*95.))));
+    shine = mix(shine, vec3(dot(shine,vec3(.34))), .8);         // white light only, or the red turns orange
+    col += vGold*SHEEN*pow(shine,vec3(1.25))*(.80+2.2*glint)*groove;
+    vec3 coat = studio(reflect(-V,n));
+    coat = mix(coat, vec3(dot(coat,vec3(.34))), .85*vGold);
+    col += coat*(fr+.03)*mix(1.,.55,vGold)*groove;
     return col;
   }
   float grid(float x){ float w = fwidth(x)*1.1; return 1.-smoothstep(0., w, abs(fract(x-.5)-.5)); }
@@ -335,7 +344,7 @@
       }
     };
     self.set({ uCut: 9, uDraw: 1, uMesh: 0, uStress: 0, uAlpha: 1, uLight: 0, uFade: 1e4, uSimple: 0, uPlastic: 1, uNozzle: 0, uSmooth: -1, uHeat: 0, uShift: [0, 0] });
-    gl.vertexAttrib4f(3, 0, 0, 0, 1);               // 1 = burnt gold filament
+    gl.vertexAttrib4f(3, 0, 0, 0, 1);               // 1 = burgundy filament
     return self;
   }
   /* camera straight on, dist away, tilted down by pitch */
@@ -503,7 +512,7 @@
       spots.push([x, 0, z, 0, Math.hypot(x, z * 0.8)]);
     }
     spots.sort(function (a, b) { return a[4] - b[4]; });
-    spots.length = MAX; spots[0][3] = 1;            // the first one is gold
+    spots.length = MAX; spots[0][3] = 1;            // the first one is burgundy
     var data = new Float32Array(MAX * 4);
     spots.forEach(function (p, k) { data.set(p.slice(0, 4), k * 4); });
     function many(mesh) {
