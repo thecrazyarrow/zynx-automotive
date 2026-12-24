@@ -1,7 +1,7 @@
 /* ZYNX Automotive : the ZX-01 in 3D. No libraries, just WebGL2.
    Three scenes share one part:
      hero     opens mid-print; scrolling finishes the part
-     process  drawing -> mesh -> printed layer by layer -> fitted, driven by scroll
+     process  drawing -> mesh -> printed -> vapour -> salt -> fitted, driven by scroll
      scale    1 part becomes 1000, driven by scroll
    Nothing moves by itself: every picture depends only on the scroll position.
    If WebGL2 is missing nothing here runs and the page keeps its plain layout
@@ -86,6 +86,10 @@
     hotendProfile.push([[0.07, y0 - 0.07, 0.3], [0.07, y0, 0.3]], [[0.07, y0, 0.5], [0.2, y0, 0.7]], [[0.2, y0, 1], [0.2, y0 + 0.035, 1]], [[0.2, y0 + 0.035, 1], [0.07, y0 + 0.035, 0.4]]);
   }
   hotendProfile.push([[0.022, 1.15, 0.8], [0.022, 3.4, 0.8]]);
+  /* the finishing vessel, the salt that fills it, and shells of vapour */
+  var vesselProfile = [[[1.5, 0, 1], [1.5, 2.85, 1]]];
+  var saltProfile = [[[0.001, 0.05, 1], [0.7, 0.03, 1], [1.2, -0.01, 1], [1.46, 0, 1]], [[1.46, 0, 1], [1.46, -3, 1]]];
+  var mistProfile = [[[1.45, 0, 1], [1.45, 2.8, 1]], [[1.3, 0, 1], [1.3, 2.8, 1]], [[1.12, 0, 1], [1.12, 2.8, 1]]];
   var bedProfile = [[[0.01, -0.02, 1], [1.7, -0.02, 1]]];
   /* how far from the middle the wall is at height y, so the nozzle can follow it */
   var LAYER = 0.03, TOP = 2.4;
@@ -133,7 +137,7 @@
   var FS = `#version 300 es
   precision highp float;
   in vec3 vP, vN, vL; in vec4 vUv; in float vGold; out vec4 o;
-  uniform vec3 uEye; uniform float uMode, uCut, uDraw, uMesh, uStress, uAlpha, uLight, uFade, uSimple, uPlastic, uNozzle;
+  uniform vec3 uEye; uniform float uMode, uCut, uDraw, uMesh, uStress, uAlpha, uLight, uFade, uSimple, uPlastic, uNozzle, uSmooth, uHeat;
   const vec3 CREAM=vec3(.95,.918,.863), GOLD=vec3(.79,.588,.18), GREEN=vec3(.185,.48,.27);
   float hash(float x){ return fract(sin(x*127.1)*43758.5453); }
   float box(float a,float lo,float hi,float s){ return smoothstep(lo-s,lo+s,a)*(1.-smoothstep(hi-s,hi+s,a)); }
@@ -157,7 +161,8 @@
   vec3 printed(vec3 N, vec3 V){
     float flat_ = smoothstep(.93,.99,abs(N.y));
     float row = mix(vL.y/LAYER, length(vL.xz)/.034, flat_);    // walls: layers. flat faces: rings of the nozzle path
-    float fw = fwidth(row), keep = 1.-smoothstep(.16,.5,fw);
+    float fw = fwidth(row), sm = 1.-smoothstep(uSmooth-.35, uSmooth, vL.y);   // sm: how far the vapour has melted the layers
+    float keep = (1.-smoothstep(.16,.5,fw))*(1.-sm);
     float ph = fract(row)*2.-1.;
     vec3 across = mix(vec3(0,1,0), normalize(vec3(vL.x,0,vL.z)+1e-5), flat_);
     vec3 n = normalize(N + across*sin(ph*3.14159)*.42*keep);
@@ -171,14 +176,43 @@
                + vec3(1.,.80,.50)*.5*pow(clamp(dot(n,rim)*.7+.3,0.,1.),2.6)
                + GREEN*.8*pow(clamp(dot(n,kick)*.7+.3,0.,1.),2.) + vec3(.035,.038,.036);
     vec3 col = mix(FILAMENT2, FILAMENT, vGold)*batch*light*groove;
-    float fr = .045+.5*pow(1.-clamp(dot(n,V),0.,1.),5.);
+    float fr = .045+.10*sm+.5*pow(1.-clamp(dot(n,V),0.,1.),5.);
     vec3 H1=normalize(key+V), H2=normalize(rim+V);
-    col += CREAM*(pow(max(dot(n,H1),0.),42.)*.75 + pow(max(dot(n,H2),0.),30.)*.4)*groove;
+    col += CREAM*(pow(max(dot(n,H1),0.),mix(42.,150.,sm))*mix(.75,1.3,sm) + pow(max(dot(n,H2),0.),30.)*.4)*groove;
     col += studio(reflect(-V,n))*(fr+.03)*groove;
     return col;
   }
   float grid(float x){ float w = fwidth(x)*1.1; return 1.-smoothstep(0., w, abs(fract(x-.5)-.5)); }
+  float hash3(vec3 p){ return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453); }
+  float noise(vec3 p){
+    vec3 i=floor(p), f=fract(p); f=f*f*(3.-2.*f);
+    return mix(mix(mix(hash3(i),hash3(i+vec3(1,0,0)),f.x),mix(hash3(i+vec3(0,1,0)),hash3(i+vec3(1,1,0)),f.x),f.y),
+               mix(mix(hash3(i+vec3(0,0,1)),hash3(i+vec3(1,0,1)),f.x),mix(hash3(i+vec3(0,1,1)),hash3(i+vec3(1,1,1)),f.x),f.y),f.z);
+  }
   void main(){
+    if (uMode > 2.5) {                                  // VAPOUR (uCut = how high it has risen)
+      vec3 q = vP*vec3(1.7,1.1,1.7) - vec3(0,uNozzle*3.,uNozzle);
+      float d = noise(q)*.55 + noise(q*2.3+5.)*.3 + noise(q*4.9)*.15;
+      float a = smoothstep(.38,.80,d) * (1.-smoothstep(uCut-.7,uCut,vL.y)) * smoothstep(0.,.25,vL.y);
+      a *= pow(abs(dot(normalize(vN),normalize(uEye-vP))),1.5)*uAlpha;
+      o = vec4(mix(vec3(.80,.86,.80),CREAM,.4)*a*.34, a*.34);
+      return;
+    }
+    if (uMode > 1.5) {                                  // SALT
+      if (vP.y < 0.) discard;
+      vec3 q = vL*34.;
+      float px = length(fwidth(q)), fine = 1.-smoothstep(.5,1.6,px);
+      float g = mix(.5, hash3(floor(q))*.6+noise(q*.5)*.4, fine);
+      vec3 b = normalize(vN); if (dot(b,uEye-vP) < 0.) b = -b;
+      vec3 n = normalize(b + (vec3(noise(q),noise(q+9.),noise(q+21.))-.5)*1.1*fine + (vec3(noise(vL*5.),0.,noise(vL*5.+4.))-.5)*.35);
+      float l = pow(clamp(dot(n,normalize(vec3(-.6,.75,.5)))*.6+.4,0.,1.),1.6);
+      vec3 c = vec3(.80,.78,.73)*(.62+.5*g)*l + GREEN*.10*clamp(-n.x,0.,1.);
+      c += CREAM*pow(hash3(floor(q)+3.),40.)*1.3*fine;  // the odd crystal catches the light
+      float core = exp(-pow(vP.x/.85,2.))*exp(-pow((vP.y-1.2)/1.05,2.));
+      c = mix(c, c*vec3(1.,.50,.20)+vec3(.55,.17,.02)*core, uHeat*(.25+.75*core));
+      c = pow(c/(1.+c*.42), vec3(1./2.2));
+      o = vec4(c,1.); return;
+    }
     vec3 V = normalize(uEye - vP), N = normalize(vN);
     if (dot(N,V) < 0.) N = -N;
     float nv = clamp(dot(N,V),0.,1.);
@@ -217,7 +251,7 @@
       o = vec4(c*far, far);
       return;
     }
-    // LINES
+    // LINES (uMode 1)
     if (vL.y < uCut) discard;
     float edge = 1.-smoothstep(0., fwidth(vUv.z)*1.3, min(vUv.z,1.-vUv.z));
     float sil = 1.-smoothstep(0., 1.6, nv/max(fwidth(nv),1e-4));
@@ -247,7 +281,7 @@
     if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(pr));
     gl.useProgram(pr);
     var loc = {};
-    ['uCam', 'uModel', 'uShift', 'uEye', 'uMode', 'uCut', 'uDraw', 'uMesh', 'uStress', 'uAlpha', 'uLight', 'uFade', 'uSimple', 'uPlastic', 'uNozzle']
+    ['uCam', 'uModel', 'uShift', 'uEye', 'uMode', 'uCut', 'uDraw', 'uMesh', 'uStress', 'uAlpha', 'uLight', 'uFade', 'uSimple', 'uPlastic', 'uNozzle', 'uSmooth', 'uHeat']
       .forEach(function (n) { loc[n] = gl.getUniformLocation(pr, n); });
     function load(geo) {
       var vao = gl.createVertexArray(); gl.bindVertexArray(vao);
@@ -282,13 +316,22 @@
         gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.disable(gl.BLEND);
         self.set({ uMode: 0 }); gl.bindVertexArray(mesh.vao); gl.drawElements(gl.TRIANGLES, mesh.n, gl.UNSIGNED_INT, 0);
       },
+      salt: function (mesh) {
+        gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.disable(gl.BLEND);
+        self.set({ uMode: 2 }); gl.bindVertexArray(mesh.vao); gl.drawElements(gl.TRIANGLES, mesh.n, gl.UNSIGNED_INT, 0);
+      },
+      mist: function (mesh) {
+        gl.enable(gl.DEPTH_TEST); gl.depthMask(false); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+        self.set({ uMode: 3 }); gl.bindVertexArray(mesh.vao); gl.drawElements(gl.TRIANGLES, mesh.n, gl.UNSIGNED_INT, 0);
+        gl.depthMask(true);
+      },
       lines: function (mesh) {
         gl.enable(gl.DEPTH_TEST); gl.depthMask(false); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
         self.set({ uMode: 1 }); gl.bindVertexArray(mesh.vao); gl.drawElements(gl.TRIANGLES, mesh.n, gl.UNSIGNED_INT, 0);
         gl.depthMask(true);
       }
     };
-    self.set({ uCut: 9, uDraw: 1, uMesh: 0, uStress: 0, uAlpha: 1, uLight: 0, uFade: 1e4, uSimple: 0, uPlastic: 1, uNozzle: 0, uShift: [0, 0] });
+    self.set({ uCut: 9, uDraw: 1, uMesh: 0, uStress: 0, uAlpha: 1, uLight: 0, uFade: 1e4, uSimple: 0, uPlastic: 1, uNozzle: 0, uSmooth: -1, uHeat: 0, uShift: [0, 0] });
     gl.vertexAttrib4f(3, 0, 0, 0, 1);               // 1 = burnt gold filament
     return self;
   }
@@ -366,16 +409,17 @@
 
   /* ---------- 2. process ---------- */
   function process(s, section) {
-    var body = s.load(spin(bodyProfile, 96)), bed = s.load(spin(bedProfile, 96)), nozzle = printer(s), steps = [].slice.call(section.querySelectorAll('.steps li'));
-    var dims = section.querySelector('.dims'), a = -1, turn;
+    var body = s.load(spin(bodyProfile, 96)), bed = s.load(spin(bedProfile, 96)), nozzle = printer(s),
+      vessel = s.load(spin(vesselProfile, 96)), salt = s.load(spin(saltProfile, 96)), mist = s.load(spin(mistProfile, 64)), steps = [].slice.call(section.querySelectorAll('.steps li'));
+    var dims = section.querySelector('.dims'), u = -1, a, turn;
     var bell = dims.querySelector('.d-bell'), throat = dims.querySelector('.d-throat');
-    function target() {                             // 0..3 : which step is level with the reading line
+    function target() {                             // 0..5 : which step is level with the reading line
       var line = innerHeight * (innerWidth < 900 ? 0.77 : 0.5), mids = steps.map(function (li) {
         var r = li.getBoundingClientRect(); return r.top + Math.min(r.height, innerHeight * 0.4) / 2;
       });
       if (line <= mids[0]) return 0;
-      for (var i = 0; i < 3; i++) if (line < mids[i + 1]) return i + (line - mids[i]) / (mids[i + 1] - mids[i]);
-      return 3;
+      for (var i = 0; i < mids.length - 1; i++) if (line < mids[i + 1]) return i + (line - mids[i]) / (mids[i + 1] - mids[i]);
+      return mids.length - 1;
     }
     function put(g, p, q, gap) {                    // one dimension line between two screen points
       var k = Math.sign(gap) * 8, y = p[1];
@@ -386,22 +430,25 @@
     }
     play(s.canvas, function (t, dt) {
       var to = target();
-      a = a < 0 ? to : follow(a, to, dt);
+      u = u < 0 ? to : follow(u, to, dt);            // u: 0 measure, 1 engineer, 2 print, 3 vapour, 4 salt, 5 fit
+      a = u < 2 ? u : 2 + clamp((u - 4.5) / 0.5, 0, 1);
       steps.forEach(function (li, i) { li.classList.toggle('on', Math.round(to) === i); });
-      if (same(s, a)) return;
+      if (same(s, u)) return;
       s.begin();
       var tilt = mix(0.0, 0.42, ease(0.15, 1, a)) - 0.12 * ease(2.2, 3, a);
       var fit = ease(2.15, 2.9, a), k = clamp((a - 1.12) / 0.83, 0, 1);
       var cut = k <= 0 ? -0.02 : k >= 1 ? 9 : layers(k * TOP), spot = (0.2 + k * 8) % 1;
-      var dist = mix(8.2, 11, fit) * Math.max(1, 0.92 * s.h / s.w);
+      var room = ease(2.2, 2.6, u) * (1 - ease(4.4, 4.8, u));
+      var dist = (mix(8.2, 11, fit) + room * 2) * Math.max(1, 0.92 * s.h / s.w);
       var cam = camera(s, 0.44, dist, tilt, mix(1.2, 0.5, fit));
-      turn = 0.3 + a * 0.8;
+      turn = 0.3 + u * 0.7;
       s.set({
-        uShift: [0, 0], uLight: a * 0.2 - 0.3, uModel: rotY(turn), uCut: cut,
-        uDraw: mix(1, 0.35, ease(0.3, 1, a)), uMesh: ease(0.3, 0.95, a), uStress: ease(0.55, 1, a), uAlpha: 1, uNozzle: spot
+        uShift: [0, 0], uLight: u * 0.12 - 0.3, uModel: rotY(turn), uCut: cut,
+        uDraw: mix(1, 0.35, ease(0.3, 1, a)), uMesh: ease(0.3, 0.95, a), uStress: ease(0.55, 1, a), uAlpha: 1, uNozzle: spot,
+        uSmooth: mix(-0.1, 2.9, ease(2.5, 3.05, u))
       });
       if (cut > 0) s.metal(s.part);
-      var gone = ease(1.95, 2.3, a), here = ease(0.85, 1.12, a);
+      var gone = ease(1.95, 2.35, u), here = ease(0.85, 1.12, a);
       if (here > 0 && gone < 1) {
         nozzle(rotY(turn), k >= 1 ? TOP : Math.max(0, cut), spot, (1 - here) * 4 + gone * 4);
         s.set({ uCut: -9, uDraw: 0.5, uMesh: 0.55, uStress: 0, uAlpha: here * (1 - gone) });
@@ -409,6 +456,19 @@
         s.set({ uCut: cut, uDraw: 0.35, uMesh: 1, uStress: 1, uAlpha: 1 });
       }
       if (cut < 2.5) s.lines(s.part);
+      var full = ease(3.4, 3.92, u) * (1 - ease(4.12, 4.6, u)), fog = ease(2.4, 2.9, u) * (1 - ease(3.12, 3.5, u));
+      if (full > 0) {                               // salt rises, buries the part, drains away
+        s.set({ uModel: move(0, full * 2.62, 0), uHeat: ease(3.8, 4.05, u) * (1 - ease(4.15, 4.4, u)) });
+        s.salt(salt);
+      }
+      if (fog > 0) {
+        s.set({ uModel: rotY(u * 0.8), uCut: mix(0.2, 3.6, ease(2.4, 3, u)), uNozzle: u, uAlpha: fog });
+        s.mist(mist);
+      }
+      if (room > 0) {
+        s.set({ uModel: rotY(0), uCut: -9, uDraw: 0.6, uMesh: 0.16, uStress: 0, uAlpha: room });
+        s.lines(vessel);
+      }
       if (fit > 0.01) {
         s.set({ uModel: move(0, -(1 - fit) * 1.1, 0), uCut: -9, uDraw: 0.55, uMesh: 0.6, uStress: 0, uAlpha: fit });
         s.lines(body);
@@ -454,7 +514,7 @@
       s.begin();
       var e = ease(0, 1, p);
       camera(s, 0.6, mix(11.5, 30, e) * Math.max(1, mix(0.9, 0.8, e) * Math.sqrt(s.h / s.w)), mix(0.3, s.w < 900 ? 0.36 : 0.27, e), mix(1.2, 0, e));
-      s.set({ uModel: rotY(0.4), uShift: [0, mix(-0.46, s.w < 900 ? -0.78 : -0.72, e)], uFade: mix(60, 135, e), uSimple: n > 40 ? 1 : 0, uLight: mix(-0.3, 0.35, p) });
+      s.set({ uModel: rotY(0.4), uShift: [0, mix(-0.46, s.w < 900 ? -0.78 : -0.72, e)], uFade: mix(60, 135, e), uSimple: n > 40 ? 1 : 0, uSmooth: 9, uLight: mix(-0.3, 0.35, p) });
       gl.enable(gl.DEPTH_TEST); gl.disable(gl.BLEND); s.set({ uMode: 0 });
       gl.bindVertexArray(s.part.vao);
       gl.drawElementsInstanced(gl.TRIANGLES, s.part.n, gl.UNSIGNED_INT, 0, n);
