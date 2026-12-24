@@ -5,9 +5,11 @@
   Files:
     index.html          this page (all the words and product drawings are here)
     assets/style.css    the look
+    assets/part.js      the 3D part (hero, process and scale sections)
     assets/favicon.svg  the tab icon
 
-  (The product lineup was removed; the hero drawing is the only product shown.)
+  (The product lineup was removed; the ZX-01 is the only product shown. Its SVG
+  drawing in the hero is the fallback for browsers without 3D.)
 -->
 <!DOCTYPE html>
 <html lang="en">
@@ -73,7 +75,7 @@
   <main id="top">
     <!-- ============ 1. THE REACTION ============ -->
     <section class="hero">
-      <svg class="ghost" viewBox="0 0 528 96" aria-hidden="true"><use href="#zynx-word"/></svg>
+      <canvas class="hero-canvas" aria-hidden="true"></canvas>
       <div class="wrap hero-grid">
         <div class="hero-text">
           <p class="eyebrow"><span class="dot"></span>Custom fabricated parts</p>
@@ -113,7 +115,16 @@
 
     <!-- ============ 3. HOW A PART IS MADE ============ -->
     <section class="process" id="process" aria-labelledby="process-title">
-      <div class="wrap">
+      <div class="wrap process-grid">
+        <div class="stage" aria-hidden="true">
+          <canvas class="process-canvas"></canvas>
+          <!-- the measurements for step 01; part.js keeps them lined up with the part -->
+          <svg class="dims">
+            <g class="d-bell"><path/><text>Ø 236 BELL</text></g>
+            <g class="d-throat"><path/><text>Ø 96 THROAT</text></g>
+          </svg>
+        </div>
+        <div class="process-text">
         <h2 id="process-title" class="section-title">How a part is made.</h2>
         <ol class="steps">
           <li><span class="num">01</span><h3>Measure</h3><p>Exact dimensions from your machine, or the original part reverse-engineered when no drawing exists.</p></li>
@@ -121,15 +132,19 @@
           <li><span class="num">03</span><h3>Fabricate</h3><p>Made in-house, in the material the job demands.</p></li>
           <li><span class="num">04</span><h3>Fit</h3><p>Checked against the machine, not just the drawing.</p></li>
         </ol>
+        </div>
       </div>
     </section>
 
     <!-- ============ 4. SCALE ============ -->
     <section class="scale" aria-labelledby="scale-title">
+      <div class="scale-pin">
+      <canvas class="scale-canvas" aria-hidden="true"></canvas>
       <div class="wrap">
-        <p class="scale-figure" aria-hidden="true">1<span>→</span>1000</p>
+        <p class="scale-figure" aria-hidden="true"><b class="from">1<span>→</span></b><b class="count">1000</b></p>
         <h2 id="scale-title">From a single prototype to full production runs.</h2>
         <p class="lead">Every part held to the same tolerance, whether it's the first or the thousandth.</p>
+      </div>
       </div>
     </section>
 
@@ -140,6 +155,7 @@
         <h2>Orders open soon.</h2>
         <p class="lead">Next time someone asks where you got it, you'll have an answer.</p>
       </div>
+      <svg class="ghost" viewBox="0 0 528 96" aria-hidden="true"><use href="#zynx-word"/></svg>
     </section>
   </main>
 
@@ -148,5 +164,6 @@
     <span>Custom fabricated. Precisely engineered.</span>
   </footer>
 
+  <script src="assets/part.js"></script>
 </body>
 </html>
