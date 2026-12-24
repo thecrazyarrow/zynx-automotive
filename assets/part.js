@@ -1,8 +1,9 @@
 /* ZYNX Automotive : the ZX-01 in 3D. No libraries, just WebGL2.
    Three scenes share one part:
-     hero     the part prints itself, then leans towards the pointer
+     hero     opens mid-print; scrolling finishes the part
      process  drawing -> mesh -> printed layer by layer -> fitted, driven by scroll
      scale    1 part becomes 1000, driven by scroll
+   Nothing moves by itself: every picture depends only on the scroll position.
    If WebGL2 is missing nothing here runs and the page keeps its plain layout
    with the SVG drawing. */
 (function () {
@@ -298,7 +299,18 @@
     return mul(lens(fov, s.w / s.h, 0.1, 400), view);
   }
 
-  /* run draw() every frame, but only while the canvas is on screen */
+  /* follow the scroll closely, and come to a full stop with it */
+  function follow(now, to, dt) {
+    if (still || Math.abs(to - now) < 0.002) return to;
+    return now + (to - now) * (1 - Math.exp(-dt * 14));
+  }
+  /* true when this picture is already on the canvas */
+  function same(s, v) {
+    var key = [v.toFixed(4), s.canvas.clientWidth, s.canvas.clientHeight, window.devicePixelRatio].join();
+    if (key === s.key) return true;
+    s.key = key; return false;
+  }
+  /* check every frame, but only while the canvas is on screen */
   function play(canvas, draw) {
     var on = false, last = 0;
     function frame(t) {
@@ -327,30 +339,25 @@
   var layers = function (y) { return Math.floor(y / LAYER) * LAYER; };
 
   /* ---------- 1. hero ---------- */
-  function hero(s) {
-    var px = 0, py = 0, x = 0, y = 0, start = null, nozzle = printer(s);
-    addEventListener('pointermove', function (e) {
-      if (e.pointerType === 'touch') return;
-      px = e.clientX / innerWidth * 2 - 1; py = e.clientY / innerHeight * 2 - 1;
-    }, { passive: true });
+  function hero(s, run) {
+    var p = -1, nozzle = printer(s);
     play(s.canvas, function (t, dt) {
-      if (start === null) start = t;
-      var k = 1 - Math.exp(-dt * 4), T = still ? 20 : t - start;
-      if (!still) { x += (px - x) * k; y += (py - y) * k; }
+      var r = run.getBoundingClientRect(), room = r.height - s.canvas.clientHeight;
+      var to = still ? 1 : clamp((s.canvas.getBoundingClientRect().top - r.top) / Math.max(1, room), 0, 1);
+      p = p < 0 ? to : follow(p, to, dt);
+      if (same(s, p)) return;
       s.begin();
       var narrow = s.w < 900;
       camera(s, 0.5, narrow ? Math.max(13.5, 6.9 * s.h / s.w) : 7.3, 0, 0);
-      var turn = still ? 0.5 : T * 0.22;
-      var m = mul(rotZ(-0.42 - x * 0.07), mul(rotX(0.62 + y * 0.09 + Math.sin(T * 0.5) * 0.02), mul(rotY(turn), move(0, -1.35, 0))));
-      var done = still ? 1 : clamp((T - 0.3) / 3.6, 0, 1), high = layers(done * TOP), spot = (T * 1.7) % 1;
+      var m = mul(rotZ(-0.42), mul(rotX(0.62), mul(rotY(0.5 + p * 1.1), move(0, -1.35, 0))));
+      var done = clamp(0.42 + p / 0.75 * 0.58, 0, 1), high = layers(done * TOP), spot = (0.62 + p * 5) % 1;
       s.set({
-        uModel: m, uShift: narrow ? [0.02, 0.51] : [0.48, 0.02],
-        uLight: x * 0.5 + Math.sin(T * 0.3) * 0.22,
+        uModel: m, uShift: narrow ? [0.02, 0.51] : [0.48, 0.02], uLight: p * 0.35,
         uCut: done < 1 ? high : 9, uNozzle: spot, uDraw: 0.7, uMesh: 0.6
       });
       s.metal(s.part);
-      if (T < 5.4 && !still) {
-        nozzle(m, high, spot, Math.pow(Math.max(0, T - 3.9), 2) * 3.2);
+      if (p < 1) {
+        nozzle(m, high, spot, ease(0.75, 1, p) * 4.5);
         s.set({ uCut: done < 1 ? high : 9 });
         if (done < 1) s.lines(s.part);
       }
@@ -360,7 +367,7 @@
   /* ---------- 2. process ---------- */
   function process(s, section) {
     var body = s.load(spin(bodyProfile, 96)), bed = s.load(spin(bedProfile, 96)), nozzle = printer(s), steps = [].slice.call(section.querySelectorAll('.steps li'));
-    var dims = section.querySelector('.dims'), a = 0, turn = 0.3;
+    var dims = section.querySelector('.dims'), a = -1, turn;
     var bell = dims.querySelector('.d-bell'), throat = dims.querySelector('.d-throat');
     function target() {                             // 0..3 : which step is level with the reading line
       var line = innerHeight * (innerWidth < 900 ? 0.77 : 0.5), mids = steps.map(function (li) {
@@ -379,17 +386,18 @@
     }
     play(s.canvas, function (t, dt) {
       var to = target();
-      a = still ? to : a + (to - a) * (1 - Math.exp(-dt * 7));
+      a = a < 0 ? to : follow(a, to, dt);
       steps.forEach(function (li, i) { li.classList.toggle('on', Math.round(to) === i); });
+      if (same(s, a)) return;
       s.begin();
       var tilt = mix(0.0, 0.42, ease(0.15, 1, a)) - 0.12 * ease(2.2, 3, a);
       var fit = ease(2.15, 2.9, a), k = clamp((a - 1.12) / 0.83, 0, 1);
-      var cut = k <= 0 ? -0.02 : k >= 1 ? 9 : layers(k * TOP), spot = still ? 0.3 : (t * 0.9) % 1;
+      var cut = k <= 0 ? -0.02 : k >= 1 ? 9 : layers(k * TOP), spot = (0.2 + k * 8) % 1;
       var dist = mix(8.2, 11, fit) * Math.max(1, 0.92 * s.h / s.w);
       var cam = camera(s, 0.44, dist, tilt, mix(1.2, 0.5, fit));
-      if (!still) turn += dt * 0.18;
+      turn = 0.3 + a * 0.8;
       s.set({
-        uShift: [0, 0], uLight: Math.sin(t * 0.3) * (still ? 0 : 0.25), uModel: rotY(turn), uCut: cut,
+        uShift: [0, 0], uLight: a * 0.2 - 0.3, uModel: rotY(turn), uCut: cut,
         uDraw: mix(1, 0.35, ease(0.3, 1, a)), uMesh: ease(0.3, 0.95, a), uStress: ease(0.55, 1, a), uAlpha: 1, uNozzle: spot
       });
       if (cut > 0) s.metal(s.part);
@@ -436,14 +444,11 @@
       gl.enableVertexAttribArray(3); gl.vertexAttribPointer(3, 4, gl.FLOAT, false, 0, 0); gl.vertexAttribDivisor(3, 1);
     }
     many(s.part);
-    var p = 0, key = '';
+    var p = -1;
     play(s.canvas, function (t, dt) {
       var r = section.getBoundingClientRect(), to = clamp(-r.top / Math.max(1, r.height - innerHeight) * 1.2, 0, 1);
-      p = still ? to : p + (to - p) * (1 - Math.exp(-dt * 6));
-      if (Math.abs(to - p) < 0.0005) p = to;
-      var now = [p.toFixed(4), s.canvas.clientWidth, s.canvas.clientHeight].join();
-      if (now === key) return;                      // nothing moved: leave the last picture up
-      key = now;
+      p = p < 0 ? to : follow(p, to, dt);
+      if (same(s, p)) return;                       // nothing moved: leave the last picture up
       var n = Math.max(1, Math.round(Math.pow(MAX, p)));
       if (n !== seen) { out.textContent = n; seen = n; }
       s.begin();
@@ -463,6 +468,6 @@
     var B = Scene(q('.process-canvas'), true), C = Scene(q('.scale-canvas'), false);
     if (!B || !C) return;
     root.classList.add('gl');                       // switches the page to the 3D layout
-    hero(A); process(B, q('.process')); scale(C, q('.scale'));
+    hero(A, q('.hero-run')); process(B, q('.process')); scale(C, q('.scale'));
   } catch (err) { root.classList.remove('gl'); console.warn('3D off:', err); }
 })();
