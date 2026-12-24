@@ -114,7 +114,7 @@
   var FS = `#version 300 es
   precision highp float;
   in vec3 vP, vN, vL; in vec4 vUv; in float vGold; out vec4 o;
-  uniform vec3 uEye; uniform float uMode, uCut, uDraw, uMesh, uStress, uAlpha, uLight, uFade, uSimple;
+  uniform vec3 uEye; uniform float uMode, uCut, uDraw, uMesh, uStress, uAlpha, uLight, uFade, uSimple, uBurn;
   const vec3 CREAM=vec3(.95,.918,.863), GOLD=vec3(.79,.588,.18), GREEN=vec3(.185,.48,.27);
   float hash(float x){ return fract(sin(x*127.1)*43758.5453); }
   float box(float a,float lo,float hi,float s){ return smoothstep(lo-s,lo+s,a)*(1.-smoothstep(hi-s,hi+s,a)); }
@@ -129,6 +129,17 @@
     c += GOLD * 1.5 * box(az,1.5,2.5,.25) * box(el,-.8,.45,.25);
     c += GREEN * 1.1 * box(az,-2.7,-2.,.25) * box(el,-.7,.5,.25);
     c += GOLD * .28 * smoothstep(-.35,-.95,el);
+    return c;
+  }
+  /* burnt titanium: the colour the metal turns as it gets hotter (0 = bare, 1 = hottest).
+     To change the finish, change these six colours. */
+  vec3 titanium(float h){
+    vec3 c = vec3(.66,.63,.60);                         // bare
+    c = mix(c, vec3(.88,.60,.22), smoothstep(.06,.28,h));  // straw
+    c = mix(c, vec3(.66,.22,.20), smoothstep(.28,.44,h));  // bronze
+    c = mix(c, vec3(.36,.13,.56), smoothstep(.42,.57,h));  // purple
+    c = mix(c, vec3(.07,.20,.82), smoothstep(.56,.74,h));  // blue
+    c = mix(c, vec3(.22,.58,.88), smoothstep(.80,1.,h));   // pale blue
     return c;
   }
   float grid(float x){ float w = fwidth(x)*1.1; return 1.-smoothstep(0., w, abs(fract(x-.5)-.5)); }
@@ -148,7 +159,10 @@
         for (int k=-3;k<=3;k++) c += studio(reflect(-V, normalize(N + along*(float(k)*.055 + cutmark*.07))));
         c /= 7.;
       }
-      vec3 tint = mix(vec3(.90,.89,.86), vec3(1.,.70,.24), vGold);
+      float a0 = vUv.x*6.28318;                         // a torch never heats perfectly evenly
+      float heat0 = smoothstep(.35,2.42,vL.y) + .035*sin(a0*2.+vL.y*3.) + .02*sin(a0*5.-vL.y*7.);
+      heat0 = clamp(heat0 - (1.-uBurn)*1.1 - (1.-nv)*.10, 0., 1.);  // colours shift with the viewing angle
+      vec3 tint = mix(titanium(heat0)*1.12, vec3(1.,.70,.24), vGold);
       c *= mix(tint, vec3(1), pow(1.-nv,5.)) * vUv.w;
       if (vL.y < .21) {                                 // four bolt holes in the flange
         float a = mod(vUv.x*4.,1.)-.5, r = length(vL.xz);
@@ -196,7 +210,7 @@
     if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(pr));
     gl.useProgram(pr);
     var loc = {};
-    ['uCam', 'uModel', 'uShift', 'uEye', 'uMode', 'uCut', 'uDraw', 'uMesh', 'uStress', 'uAlpha', 'uLight', 'uFade', 'uSimple']
+    ['uCam', 'uModel', 'uShift', 'uEye', 'uMode', 'uCut', 'uDraw', 'uMesh', 'uStress', 'uAlpha', 'uLight', 'uFade', 'uSimple', 'uBurn']
       .forEach(function (n) { loc[n] = gl.getUniformLocation(pr, n); });
     function load(geo) {
       var vao = gl.createVertexArray(); gl.bindVertexArray(vao);
@@ -237,7 +251,7 @@
         gl.depthMask(true);
       }
     };
-    self.set({ uCut: 9, uDraw: 1, uMesh: 0, uStress: 0, uAlpha: 1, uLight: 0, uFade: 1e4, uSimple: 0, uShift: [0, 0] });
+    self.set({ uCut: 9, uDraw: 1, uMesh: 0, uStress: 0, uAlpha: 1, uLight: 0, uFade: 1e4, uSimple: 0, uBurn: 1, uShift: [0, 0] });
     gl.vertexAttrib4f(3, 0, 0, 0, 0);
     return self;
   }
@@ -282,7 +296,8 @@
       s.set({
         uModel: m, uShift: narrow ? [0.02, 0.51] : [0.48, 0.02],
         uLight: x * 0.5 + Math.sin(T * 0.3) * 0.22,
-        uCut: still ? 9 : mix(-0.05, 3, ease(0.2, 2.4, T)), uDraw: 1, uMesh: 0.7
+        uCut: still ? 9 : mix(-0.05, 3, ease(0.2, 2.4, T)), uDraw: 1, uMesh: 0.7,
+        uBurn: still ? 1 : ease(1.9, 4.6, T)
       });
       s.metal(s.part);
       if (T < 2.6) s.lines(s.part);
@@ -321,7 +336,8 @@
       if (!still) turn += dt * (0.18 + 5 * ease(1.2, 1.5, a) * (1 - ease(1.9, 2.2, a)));
       s.set({
         uShift: [0, 0], uLight: Math.sin(t * 0.3) * (still ? 0 : 0.25), uModel: rotY(turn), uCut: cut,
-        uDraw: mix(1, 0.35, ease(0.3, 1, a)), uMesh: ease(0.3, 0.95, a), uStress: ease(0.55, 1, a), uAlpha: 1
+        uDraw: mix(1, 0.35, ease(0.3, 1, a)), uMesh: ease(0.3, 0.95, a), uStress: ease(0.55, 1, a), uAlpha: 1,
+        uBurn: ease(1.85, 2.5, a)
       });
       if (cut > 0) s.metal(s.part);
       if (cut < 2.5) s.lines(s.part);
