@@ -196,6 +196,33 @@ section { padding-block: clamp(72px, 12vw, 160px); border-top: 1px solid var(--l
 .mats p { color: var(--muted); font-size: 1.1rem; max-width: 24em; }
 .mats .how { font-family: var(--mono); font-size: 0.85rem; line-height: 1.7; color: var(--accent); }
 
+/* ---------- machines: --s is the size of one millimetre, shared by every box ---------- */
+.machines .wrap { container-type: inline-size; }
+.machines .section-title { margin-bottom: 18px; }
+.rigs { --s: calc((100cqw - 128px) / 2225); list-style: none; margin: clamp(40px, 5vw, 72px) 0 0; padding: 0; display: flex; align-items: flex-end; justify-content: space-between; }
+.rigs li { width: min-content; }
+.rigs svg { display: block; width: calc(var(--w) * var(--s)); height: auto; overflow: visible; fill: none; stroke: var(--green); stroke-width: 1.5; stroke-linejoin: round; }
+.rigs svg * { vector-effect: non-scaling-stroke; }
+.rigs .bed { fill: rgba(var(--green-rgb), 0.22); stroke: none; }
+.rigs .back { stroke-dasharray: 4 5; opacity: 0.6; }
+.rigs li > div { margin-top: 22px; min-height: 9.6em; }
+.rigs h3 { font-size: 1.2rem; font-weight: 700; letter-spacing: -0.01em; line-height: 1.25; }
+.rigs p { margin-top: 6px; color: var(--muted); font-size: 0.98rem; line-height: 1.45; }
+.rigs .own svg { stroke: var(--accent); stroke-width: 2; }
+.rigs .own .bed { fill: rgba(var(--accent-rgb), 0.28); }
+.rigs .own h3 { color: var(--accent); font-size: 1.6rem; }
+.rigs .own p:not(.note) { color: var(--text); }
+@media (max-width: 900px) {
+  .rigs { --s: min(0.55px, calc((100cqw - 28px) / 890)); display: grid; grid-template-columns: 1fr 1fr; gap: 40px 28px; }
+  .rigs li { width: auto; }
+  .rigs li > div { min-height: 0; margin-top: 16px; }
+  .rigs h3 { font-size: 1.08rem; }
+  .rigs .own { grid-column: 1 / -1; order: -1; display: flex; align-items: center; gap: 22px; }
+  .rigs .own svg { flex: none; }
+  .rigs .own > div { margin: 0; }
+  .rigs .own h3 { font-size: 1.45rem; }
+}
+
 /* ---------- 4. scale ---------- */
 .scale { text-align: center; }
 .scale .wrap { display: grid; justify-items: center; gap: 18px; }
