@@ -3,6 +3,7 @@
   Motorsport parts for everyone: premium build, affordable price.
 
   Files:
+    quote.html          the quote form and contact details (assets/quote.js sends it)
     index.html          this page (all the words and product drawings are here)
     assets/style.css    the look
     assets/part.js      the 3D part (hero, process and scale sections)
@@ -69,7 +70,10 @@
     <a class="brand" href="#top" aria-label="ZYNX Automotive, back to top">
       <svg class="logo" viewBox="0 0 528 439" aria-hidden="true"><use href="#zynx-logo"/></svg>
     </a>
-    <a class="bar-link" href="#process">How it's made</a>
+    <nav class="bar-nav" aria-label="Main">
+      <a class="bar-link" href="#process">How it's made</a>
+      <a class="bar-link bar-cta" href="quote.html">Get a quote</a>
+    </nav>
   </header>
 
   <main id="top">
@@ -194,7 +198,8 @@
       <div class="wrap">
         <p class="eyebrow"><span class="dot"></span>Status</p>
         <h2>Orders open soon.</h2>
-        <p class="lead">Next time someone asks where you got it, you'll have an answer.</p>
+        <p class="lead">Need a custom part before then? Tell us what you're building.</p>
+        <a class="btn" href="quote.html">Get a quote</a>
       </div>
       <svg class="ghost" viewBox="0 0 528 96" aria-hidden="true"><use href="#zynx-word"/></svg>
     </section>
