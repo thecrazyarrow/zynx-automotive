@@ -1,7 +1,7 @@
 /* ZYNX Automotive : the ZX-01 in 3D. No libraries, just WebGL2.
    Three scenes share one part:
-     hero     the finished part in metal, leaning towards the pointer
-     process  drawing -> mesh -> metal -> fitted, driven by scroll
+     hero     the part prints itself, then leans towards the pointer
+     process  drawing -> mesh -> printed layer by layer -> fitted, driven by scroll
      scale    1 part becomes 1000, driven by scroll
    If WebGL2 is missing nothing here runs and the page keeps its plain layout
    with the SVG drawing. */
@@ -29,7 +29,7 @@
     return new Float32Array([k / aspect, 0, 0, 0, 0, k, 0, 0, 0, 0, (f + n) / (n - f), -1, 0, 0, 2 * f * n / (n - f), 0]);
   }
 
-  /* ---------- the part: a profile spun around its axis, like on a lathe ----------
+  /* ---------- the part: a profile spun around its axis ----------
      Each section is a list of [radius, height, shade]. Sections meet at hard edges. */
   function stackProfile(fine) {
     var n = fine ? 44 : 9, m = fine ? 18 : 4, i, t, mid = [];
@@ -75,6 +75,24 @@
     [[0.86, -0.16, 1], [0.62, -0.16, 1]], [[0.62, -0.16, 1], [0.62, -1.3, 1]],
     [[0.62, -1.3, 1], [0.74, -1.3, 1]], [[0.74, -1.3, 1], [0.74, -1.5, 1]], [[0.74, -1.5, 1], [0.45, -1.5, 1]]
   ];
+  /* the printer: a brass nozzle under a finned hot end, and a round bed */
+  var nozzleProfile = [
+    [[0, 0, 1], [0.03, 0, 1]], [[0.03, 0, 1], [0.11, 0.13, 1]], [[0.11, 0.13, 1], [0.15, 0.13, 1]], [[0.15, 0.13, 1], [0.15, 0.25, 1]],
+    [[0.15, 0.25, 0.6], [0.06, 0.25, 0.6]], [[0.06, 0.25, 0.4], [0.06, 0.33, 0.4]]
+  ], hotendProfile = [[[0.06, 0.33, 0.6], [0.21, 0.33, 0.6]], [[0.21, 0.33, 0.8], [0.21, 0.55, 0.8]], [[0.21, 0.55, 1], [0.07, 0.55, 0.6]]];
+  for (var f = 0; f < 6; f++) {
+    var y0 = 0.62 + f * 0.1;
+    hotendProfile.push([[0.07, y0 - 0.07, 0.3], [0.07, y0, 0.3]], [[0.07, y0, 0.5], [0.2, y0, 0.7]], [[0.2, y0, 1], [0.2, y0 + 0.035, 1]], [[0.2, y0 + 0.035, 1], [0.07, y0 + 0.035, 0.4]]);
+  }
+  hotendProfile.push([[0.022, 1.15, 0.8], [0.022, 3.4, 0.8]]);
+  var bedProfile = [[[0.01, -0.02, 1], [1.7, -0.02, 1]]];
+  /* how far from the middle the wall is at height y, so the nozzle can follow it */
+  var LAYER = 0.03, TOP = 2.4;
+  function wallAt(y) {
+    if (y < 0.2) return 0.68;
+    var t = clamp((y - 0.2) / 2.2, 0, 1);
+    return 0.48 + 0.56 * (1 - Math.sqrt(1 - t * t * t));
+  }
   function spin(sections, seg) {
     var v = [], idx = [], base = 0, run = 0;
     sections.forEach(function (s) {
@@ -114,7 +132,7 @@
   var FS = `#version 300 es
   precision highp float;
   in vec3 vP, vN, vL; in vec4 vUv; in float vGold; out vec4 o;
-  uniform vec3 uEye; uniform float uMode, uCut, uDraw, uMesh, uStress, uAlpha, uLight, uFade, uSimple, uBurn;
+  uniform vec3 uEye; uniform float uMode, uCut, uDraw, uMesh, uStress, uAlpha, uLight, uFade, uSimple, uPlastic, uNozzle;
   const vec3 CREAM=vec3(.95,.918,.863), GOLD=vec3(.79,.588,.18), GREEN=vec3(.185,.48,.27);
   float hash(float x){ return fract(sin(x*127.1)*43758.5453); }
   float box(float a,float lo,float hi,float s){ return smoothstep(lo-s,lo+s,a)*(1.-smoothstep(hi-s,hi+s,a)); }
@@ -131,40 +149,56 @@
     c += GOLD * .28 * smoothstep(-.35,-.95,el);
     return c;
   }
-  /* burnt titanium: the colour the metal turns as it gets hotter (0 = bare, 1 = hottest).
-     To change the finish, change these six colours. */
-  vec3 titanium(float h){
-    vec3 c = vec3(.66,.63,.60);                         // bare
-    c = mix(c, vec3(.88,.60,.22), smoothstep(.06,.28,h));  // straw
-    c = mix(c, vec3(.66,.22,.20), smoothstep(.28,.44,h));  // bronze
-    c = mix(c, vec3(.36,.13,.56), smoothstep(.42,.57,h));  // purple
-    c = mix(c, vec3(.07,.20,.82), smoothstep(.56,.74,h));  // blue
-    c = mix(c, vec3(.22,.58,.88), smoothstep(.80,1.,h));   // pale blue
-    return c;
+  /* printed plastic: soft light, a satin sheen, and a ridge for every layer.
+     To change the filament, change the two colours. */
+  const vec3 FILAMENT=vec3(.86,.35,.022), FILAMENT2=vec3(.06,.066,.067);   // burnt gold, graphite
+  const float LAYER=.03;
+  vec3 printed(vec3 N, vec3 V){
+    float flat_ = smoothstep(.93,.99,abs(N.y));
+    float row = mix(vL.y/LAYER, length(vL.xz)/.034, flat_);    // walls: layers. flat faces: rings of the nozzle path
+    float fw = fwidth(row), keep = 1.-smoothstep(.16,.5,fw);
+    float ph = fract(row)*2.-1.;
+    vec3 across = mix(vec3(0,1,0), normalize(vec3(vL.x,0,vL.z)+1e-5), flat_);
+    vec3 n = normalize(N + across*sin(ph*3.14159)*.42*keep);
+    float groove = mix(1., 1.-.42*smoothstep(.35,1.,abs(ph)), keep);
+    float batch = 1.+(hash(floor(row))-.5)*.13*keep;           // no two layers are identical
+    float seam = abs(fract(vUv.x-.12+.5)-.5)*6.28318*length(vL.xz);
+    n = normalize(n + vec3(.0,.25,.0)*(1.-smoothstep(.0,.022,seam))*(hash(floor(row)+7.)-.5)*keep*(1.-flat_));
+    float s=sin(uLight), c=cos(uLight);
+    vec3 key=normalize(vec3(-.75*c-.55*s,.72,.55*c-.75*s)), rim=normalize(vec3(.95,.15,-.25)), kick=normalize(vec3(-.8,-.25,-.55));
+    vec3 light = CREAM*1.3*pow(clamp(dot(n,key)*.7+.3,0.,1.),2.1)
+               + vec3(1.,.80,.50)*.5*pow(clamp(dot(n,rim)*.7+.3,0.,1.),2.6)
+               + GREEN*.8*pow(clamp(dot(n,kick)*.7+.3,0.,1.),2.) + vec3(.035,.038,.036);
+    vec3 col = mix(FILAMENT2, FILAMENT, vGold)*batch*light*groove;
+    float fr = .045+.5*pow(1.-clamp(dot(n,V),0.,1.),5.);
+    vec3 H1=normalize(key+V), H2=normalize(rim+V);
+    col += CREAM*(pow(max(dot(n,H1),0.),42.)*.75 + pow(max(dot(n,H2),0.),30.)*.4)*groove;
+    col += studio(reflect(-V,n))*(fr+.03)*groove;
+    return col;
   }
   float grid(float x){ float w = fwidth(x)*1.1; return 1.-smoothstep(0., w, abs(fract(x-.5)-.5)); }
   void main(){
     vec3 V = normalize(uEye - vP), N = normalize(vN);
     if (dot(N,V) < 0.) N = -N;
     float nv = clamp(dot(N,V),0.,1.);
-    if (uMode < .5) {                                   // METAL
+    if (uMode < .5) {                                   // SOLID
       if (vL.y > uCut) discard;
+      vec3 c = vec3(0);
+      if (uPlastic > .5) c = printed(N, V)*vUv.w;
+      else {
       float ring = vUv.y*150., fw = fwidth(ring);
       float cutmark = (hash(floor(ring))-.5) * (1.-smoothstep(.25,.9,fw)) * (1.-uSimple);
       vec3 around = normalize(cross(N, abs(N.y)>.99 ? vec3(1,0,0) : vec3(0,1,0)));
       vec3 along = cross(around, N);
-      vec3 c = vec3(0);
       if (uSimple > .5) c = studio(reflect(-V, N));
       else {                                            // turned metal smears light across the tool marks
         for (int k=-3;k<=3;k++) c += studio(reflect(-V, normalize(N + along*(float(k)*.055 + cutmark*.07))));
         c /= 7.;
       }
-      float a0 = vUv.x*6.28318;                         // a torch never heats perfectly evenly
-      float heat0 = smoothstep(.35,2.42,vL.y) + .035*sin(a0*2.+vL.y*3.) + .02*sin(a0*5.-vL.y*7.);
-      heat0 = clamp(heat0 - (1.-uBurn)*1.1 - (1.-nv)*.10, 0., 1.);  // colours shift with the viewing angle
-      vec3 tint = mix(titanium(heat0)*1.12, vec3(1.,.70,.24), vGold);
+      vec3 tint = mix(vec3(.62,.62,.60), vec3(1.,.66,.26), vGold);
       c *= mix(tint, vec3(1), pow(1.-nv,5.)) * vUv.w;
-      if (vL.y < .21) {                                 // four bolt holes in the flange
+      }
+      if (uPlastic > .5 && vL.y < .21) {                               // four bolt holes in the flange
         float a = mod(vUv.x*4.,1.)-.5, r = length(vL.xz);
         float d = length(vec2(r-.715, a*1.5708*r));
         if (vL.y > .19 || vL.y < .01) {
@@ -172,8 +206,10 @@
           c += CREAM*.45*(1.-smoothstep(.0,.008,abs(d-.064)))*(1.-uSimple);
         }
       }
-      float hot = exp(-(uCut - vL.y)*16.);              // glow where the cutter is
-      c += GOLD * hot * 2.4;
+      if (uPlastic > .5) {                              // the newest layer is still molten, hottest just behind the nozzle
+        float behind = fract(uNozzle - vUv.x);
+        c += vec3(1.,.42,.08) * exp(-(uCut - vL.y)*26.) * (.22 + 3.2*exp(-behind*7.));
+      }
       c = c/(1.+c*.42);
       c = pow(c, vec3(1./2.2));
       float far = 1.-smoothstep(uFade*.5, uFade, length(uEye-vP));
@@ -210,7 +246,7 @@
     if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(pr));
     gl.useProgram(pr);
     var loc = {};
-    ['uCam', 'uModel', 'uShift', 'uEye', 'uMode', 'uCut', 'uDraw', 'uMesh', 'uStress', 'uAlpha', 'uLight', 'uFade', 'uSimple', 'uBurn']
+    ['uCam', 'uModel', 'uShift', 'uEye', 'uMode', 'uCut', 'uDraw', 'uMesh', 'uStress', 'uAlpha', 'uLight', 'uFade', 'uSimple', 'uPlastic', 'uNozzle']
       .forEach(function (n) { loc[n] = gl.getUniformLocation(pr, n); });
     function load(geo) {
       var vao = gl.createVertexArray(); gl.bindVertexArray(vao);
@@ -251,8 +287,8 @@
         gl.depthMask(true);
       }
     };
-    self.set({ uCut: 9, uDraw: 1, uMesh: 0, uStress: 0, uAlpha: 1, uLight: 0, uFade: 1e4, uSimple: 0, uBurn: 1, uShift: [0, 0] });
-    gl.vertexAttrib4f(3, 0, 0, 0, 0);
+    self.set({ uCut: 9, uDraw: 1, uMesh: 0, uStress: 0, uAlpha: 1, uLight: 0, uFade: 1e4, uSimple: 0, uPlastic: 1, uNozzle: 0, uShift: [0, 0] });
+    gl.vertexAttrib4f(3, 0, 0, 0, 1);               // 1 = burnt gold filament
     return self;
   }
   /* camera straight on, dist away, tilted down by pitch */
@@ -277,9 +313,22 @@
     canvas.addEventListener('webglcontextlost', function () { on = false; root.classList.remove('gl'); });
   }
 
+  /* the nozzle, laying down the layer at height y; lift raises it out of the way */
+  function printer(s) {
+    var tip = s.load(spin(nozzleProfile, 48)), top = s.load(spin(hotendProfile, 48)), gl = s.gl;
+    return function (model, y, angle, lift) {
+      var q = angle * Math.PI * 2, w = wallAt(y);
+      s.set({ uModel: mul(model, move(w * Math.cos(q), y + 0.01 + lift, w * Math.sin(q))), uCut: 99, uPlastic: 0 });
+      s.metal(tip);
+      gl.vertexAttrib4f(3, 0, 0, 0, 0); s.metal(top); gl.vertexAttrib4f(3, 0, 0, 0, 1);
+      s.set({ uModel: model, uPlastic: 1 });
+    };
+  }
+  var layers = function (y) { return Math.floor(y / LAYER) * LAYER; };
+
   /* ---------- 1. hero ---------- */
   function hero(s) {
-    var px = 0, py = 0, x = 0, y = 0, start = null;
+    var px = 0, py = 0, x = 0, y = 0, start = null, nozzle = printer(s);
     addEventListener('pointermove', function (e) {
       if (e.pointerType === 'touch') return;
       px = e.clientX / innerWidth * 2 - 1; py = e.clientY / innerHeight * 2 - 1;
@@ -293,20 +342,24 @@
       camera(s, 0.5, narrow ? Math.max(13.5, 6.9 * s.h / s.w) : 7.3, 0, 0);
       var turn = still ? 0.5 : T * 0.22;
       var m = mul(rotZ(-0.42 - x * 0.07), mul(rotX(0.62 + y * 0.09 + Math.sin(T * 0.5) * 0.02), mul(rotY(turn), move(0, -1.35, 0))));
+      var done = still ? 1 : clamp((T - 0.3) / 3.6, 0, 1), high = layers(done * TOP), spot = (T * 1.7) % 1;
       s.set({
         uModel: m, uShift: narrow ? [0.02, 0.51] : [0.48, 0.02],
         uLight: x * 0.5 + Math.sin(T * 0.3) * 0.22,
-        uCut: still ? 9 : mix(-0.05, 3, ease(0.2, 2.4, T)), uDraw: 1, uMesh: 0.7,
-        uBurn: still ? 1 : ease(1.9, 4.6, T)
+        uCut: done < 1 ? high : 9, uNozzle: spot, uDraw: 0.7, uMesh: 0.6
       });
       s.metal(s.part);
-      if (T < 2.6) s.lines(s.part);
+      if (T < 5.4 && !still) {
+        nozzle(m, high, spot, Math.pow(Math.max(0, T - 3.9), 2) * 3.2);
+        s.set({ uCut: done < 1 ? high : 9 });
+        if (done < 1) s.lines(s.part);
+      }
     });
   }
 
   /* ---------- 2. process ---------- */
   function process(s, section) {
-    var body = s.load(spin(bodyProfile, 96)), steps = [].slice.call(section.querySelectorAll('.steps li'));
+    var body = s.load(spin(bodyProfile, 96)), bed = s.load(spin(bedProfile, 96)), nozzle = printer(s), steps = [].slice.call(section.querySelectorAll('.steps li'));
     var dims = section.querySelector('.dims'), a = 0, turn = 0.3;
     var bell = dims.querySelector('.d-bell'), throat = dims.querySelector('.d-throat');
     function target() {                             // 0..3 : which step is level with the reading line
@@ -330,16 +383,23 @@
       steps.forEach(function (li, i) { li.classList.toggle('on', Math.round(to) === i); });
       s.begin();
       var tilt = mix(0.0, 0.42, ease(0.15, 1, a)) - 0.12 * ease(2.2, 3, a);
-      var fit = ease(2.15, 2.9, a), cut = mix(-0.02, 3, ease(1.25, 2.05, a));
+      var fit = ease(2.15, 2.9, a), k = clamp((a - 1.12) / 0.83, 0, 1);
+      var cut = k <= 0 ? -0.02 : k >= 1 ? 9 : layers(k * TOP), spot = still ? 0.3 : (t * 0.9) % 1;
       var dist = mix(8.2, 11, fit) * Math.max(1, 0.92 * s.h / s.w);
       var cam = camera(s, 0.44, dist, tilt, mix(1.2, 0.5, fit));
-      if (!still) turn += dt * (0.18 + 5 * ease(1.2, 1.5, a) * (1 - ease(1.9, 2.2, a)));
+      if (!still) turn += dt * 0.18;
       s.set({
         uShift: [0, 0], uLight: Math.sin(t * 0.3) * (still ? 0 : 0.25), uModel: rotY(turn), uCut: cut,
-        uDraw: mix(1, 0.35, ease(0.3, 1, a)), uMesh: ease(0.3, 0.95, a), uStress: ease(0.55, 1, a), uAlpha: 1,
-        uBurn: ease(1.85, 2.5, a)
+        uDraw: mix(1, 0.35, ease(0.3, 1, a)), uMesh: ease(0.3, 0.95, a), uStress: ease(0.55, 1, a), uAlpha: 1, uNozzle: spot
       });
       if (cut > 0) s.metal(s.part);
+      var gone = ease(1.95, 2.3, a), here = ease(0.85, 1.12, a);
+      if (here > 0 && gone < 1) {
+        nozzle(rotY(turn), k >= 1 ? TOP : Math.max(0, cut), spot, (1 - here) * 4 + gone * 4);
+        s.set({ uCut: -9, uDraw: 0.5, uMesh: 0.55, uStress: 0, uAlpha: here * (1 - gone) });
+        s.lines(bed);
+        s.set({ uCut: cut, uDraw: 0.35, uMesh: 1, uStress: 1, uAlpha: 1 });
+      }
       if (cut < 2.5) s.lines(s.part);
       if (fit > 0.01) {
         s.set({ uModel: move(0, -(1 - fit) * 1.1, 0), uCut: -9, uDraw: 0.55, uMesh: 0.6, uStress: 0, uAlpha: fit });
