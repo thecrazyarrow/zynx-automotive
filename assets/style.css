@@ -259,6 +259,7 @@ section { padding-block: clamp(72px, 12vw, 160px); border-top: 1px solid var(--l
 .picks label:hover span { border-color: var(--accent); }
 .picks input:checked + span { background: var(--accent); border-color: var(--accent); color: var(--bg); font-weight: 500; }
 .picks input:focus-visible + span { outline: 2px solid var(--text); outline-offset: 3px; }
+.not-open { grid-column: 1 / -1; padding: 16px 20px; border: 1px solid var(--accent); border-radius: 8px; color: var(--accent); font-weight: 500; }
 .status { margin-top: 18px; min-height: 1.6em; }
 .status a { color: var(--accent); }
 .sent { border-top: 1px solid var(--line); padding-top: 28px; }

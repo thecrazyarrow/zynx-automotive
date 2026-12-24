@@ -25,6 +25,14 @@ var ZYNX = {
   if (ways.length) document.querySelector('.ways').append.apply(document.querySelector('.ways'), ways);
   else document.getElementById('contact').hidden = true;
 
+  /* nowhere to send requests yet: say so before anyone starts typing */
+  if (!ZYNX.form && !ZYNX.whatsapp && !ZYNX.email) {
+    var note = document.createElement('p');
+    note.className = 'not-open'; note.textContent = "Quotes open soon. You can see what we'll ask for, but requests can't be sent yet.";
+    form.before(note);
+    button.disabled = true; button.textContent = 'Quotes open soon';
+  }
+
   /* ---------- the job sheet ---------- */
   function fill() {
     var data = new FormData(form);
