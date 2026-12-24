@@ -214,6 +214,8 @@ section { padding-block: clamp(72px, 12vw, 160px); border-top: 1px solid var(--l
 .story h2 { font-size: clamp(1.25rem, 1.8vw, 1.5rem); font-weight: 500; line-height: 1.3; color: var(--accent); padding-top: 0.5em; }
 .story-text { display: grid; gap: 0.7em; font-size: clamp(1.7rem, 3vw, 2.7rem); font-weight: 500; letter-spacing: -0.025em; line-height: 1.16; text-wrap: pretty; }
 .story-text strong { font-weight: 700; color: var(--accent); }
+.story-sign { margin-top: 1.2em; font-size: 1.25rem; letter-spacing: -0.01em; line-height: 1.4; }
+.story-sign span { display: block; font-size: 1rem; font-weight: 400; letter-spacing: 0; color: var(--muted); }
 @media (max-width: 760px) { .story .wrap { grid-template-columns: 1fr; } }
 
 /* ---------- 5. soon ---------- */
