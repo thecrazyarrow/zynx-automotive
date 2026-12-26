@@ -1,5 +1,5 @@
-<!--
-  ZYNX Automotive : product first.
+---
+/* ZYNX Automotive : product first.
   Motorsport parts for everyone: premium build, affordable price.
 
   Files:
@@ -10,8 +10,8 @@
     assets/favicon.svg  the tab icon
 
   (The product lineup was removed; the ZX-01 is the only product shown. Its SVG
-  drawing in the hero is the fallback for browsers without 3D.)
--->
+  drawing in the hero is the fallback for browsers without 3D.) */
+---
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -28,7 +28,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/style.css?v=e3b14dfa">
-  <script>document.documentElement.classList.add('js');</script>
+  <script is:inline>document.documentElement.classList.add('js');</script>
 </head>
 
 <body>
@@ -240,6 +240,6 @@
     <span>Motorsport parts for everyone.</span>
   </footer>
 
-  <script src="assets/part.js?v=97b28c72"></script>
+  <script is:inline src="assets/part.js?v=97b28c72"></script>
 </body>
 </html>
