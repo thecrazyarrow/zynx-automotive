@@ -3,7 +3,7 @@
    ===== CONTACT DETAILS: fill in at least one. Empty ones are left off the page. ===== */
 var ZYNX = {
   email: '',        // 'hello@example.com'
-  whatsapp: '',     // country code first, digits only: '96512345678'
+  whatsapp: '918129396482',   // country code first, digits only
   instagram: '',    // the handle without the @
   form: ''          // optional: a form service address. Requests then arrive without opening another app
 };
