@@ -1,7 +1,7 @@
 # ZYNX theme: what is really there
 
 Measured in a browser from the site as it stood on 26 December 2026 (commit `f306d53`), at 390 and 1440px wide.
-Every new page uses what is on this page. If something is missing, propose it and ask; do not invent it.
+The printers and materials sections were updated later the same day. Every new page uses what is on this page. If something is missing, propose it and ask; do not invent it.
 
 The design in one line: a black canvas with a faint green engineering grid, warm cream text, dark green for lines and
 structure, burnt gold only for what matters, and big tight headlines beside technical drawings.
@@ -17,8 +17,8 @@ structure, burnt gold only for what matters, and big tight headlines beside tech
 | `--muted` | `#939c96` | secondary text |
 | `--accent` | `#c9962e` | the one highlight: key words, buttons, notices, focus ring |
 | `--green` | `#2f7a45` | drawing lines, status dot, wireframes. Not for new small text (step numbers use it only when 3D is off) |
-| no name yet | `#3a5a45` | borders of inputs, option buttons and panels (4 uses) |
-| no name yet | `#7d8680` | input placeholder text (1 use) |
+| `--edge` | `#3a5a45` | borders of inputs, option buttons and panels (4 uses) |
+| `--hint` | `#7d8680` | input placeholder text (1 use) |
 
 Text contrast (WCAG AA needs 4.5 for normal text):
 
@@ -80,7 +80,7 @@ Headlines end with a full stop or question mark, and usually turn one short phra
 
 ## Corners, borders, shadows
 
-- Fully round (999px): buttons, including the header button. 8px: inputs, option buttons, notices. 4px: anything in keyboard focus. Square: panels.
+- Fully round (`--round`, 999px): buttons, including the header button. `--corner`, 8px: inputs, option buttons, notices. 4px: anything in keyboard focus. Square: panels.
 - Borders are always 1px: `--line` for structure, `#3a5a45` for things you can use, `--accent` for notices and the header button.
 - No shadows. The only glow is the 8px green status dot (`0 0 12px`).
 - No gradients on interface parts.
@@ -97,7 +97,7 @@ Headlines end with a full stop or question mark, and usually turn one short phra
 | Notice | `.not-open` | gold border and text, 8px corners, 16 x 20px | |
 | Panel | `.sheet` | `--surface`, `#3a5a45` border, square corners, rows split by hairlines | |
 | List row | `.mats li` | large name, muted text, gold mono notes, hairline below | |
-| Card | `.rigs li` | line drawing on the open page, title, muted text; no box | featured one: gold |
+| Card | `.rigs li` | line drawing on the open page, title, muted text; no box | |
 | Status label | `.eyebrow` with `.dot` | green dot, muted mono capitals | |
 | Focus ring | `:focus-visible` | 2px gold, 4px away; option buttons use cream, 3px away | |
 
@@ -107,15 +107,15 @@ card's text sizes.
 ## Header, footer, logo
 
 - Header: sticky, black at 86% with a 10px blur, `--line` border below. Logo left, links right. Under 640px only the
-  gold button stays; there is no menu button yet, so a store menu has to be built from existing parts.
-- Footer: one row. Gold wave with the copyright line, and "Motorsport parts for everyone." 12px mono, muted, `--line` border above.
+  gold button stays; the other links open from the Menu button (a panel in `--surface` with hairline rows).
+- Footer: gold wave with the copyright line, and "Motorsport parts for everyone." 12px mono, muted, `--line` border above.
 - Logo: drawn once per page as SVG shapes and reused. Full logo in the header (cream, 56px high; 46px on phones; 40px sideways), wave alone in the footer
   (16px, gold), the letters ZYNX as a green outline at the end of the home page, gold wave on black as the browser icon.
   Never redraw, stretch or recolour beyond these uses.
 
 ## Movement
 
-- Colour changes on hover: 0.2s. Step text fading in and out: 0.4s. Page scrolling to a link is smooth. Nothing else on the interface moves.
+- Colour changes on hover: `--quick`, 0.2s. Step text fading in and out: 0.4s. Page scrolling to a link is smooth. Nothing else on the interface moves.
 - The 3D part moves only with the scroll position and stops when scrolling stops. This was an explicit request from the owner:
   no looping or timed animation.
 - Without WebGL, line drawings replace the 3D part and draw themselves in once (2s).
@@ -126,10 +126,10 @@ card's text sizes.
 
 | Width or shape | What changes |
 |---|---|
-| 900px and below | printers in 2 columns, quote form in 1 column, job sheet hidden |
+| 900px and below | quote form in 1 column, job sheet hidden |
 | 900px and below, upright | 3D part sits above the text. The same condition is written in `part.js` and must match |
 | 760px and below | materials and story in 1 column |
-| 640px and below | smaller header and logo, plain header links hidden, form pairs in 1 column |
+| 640px and below | smaller header and logo, header links move into the menu, form pairs and printers in 1 column |
 | upright, 700px tall or less | tighter hero and scale sections |
 | sideways, 500px tall or less | 56px header, tighter everything |
 
@@ -145,6 +145,6 @@ card's text sizes.
 5. **The 3D part is all or nothing.** It needs its hero, process and scale sections all on the page, and measures their text.
 6. **Images have no base rule**, so a wide one is cut off at the screen edge.
 7. **A drawer placed inside the header would be trapped by it**, because the header has a blur. Put it at the end of the page.
-8. **`tools/version.sh` lists its files by hand.** New pages must be covered, or phones will show old styles again.
+8. **Link styles and scripts with `asset()`**, which adds a code from the file's contents. Without it phones show old styles.
 9. **A disabled button still turns cream on hover.**
 10. The logo shapes must be on every page, or the logo is blank.

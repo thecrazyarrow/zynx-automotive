@@ -1,0 +1,15 @@
+---
+import { config } from '../config.mjs';
+import { footLinks } from '../lib/nav.mjs';
+const social = [
+  config.whatsapp && { href: `https://wa.me/${config.whatsapp}`, text: 'WhatsApp' },
+  config.instagram && { href: `https://www.instagram.com/${config.instagram}`, text: 'Instagram' },
+  config.email && { href: `mailto:${config.email}`, text: config.email }
+].filter(Boolean);
+---
+<footer class="foot">
+  <span class="foot-brand"><svg class="logo" viewBox="0 0 528 268" aria-hidden="true"><use href="#zynx-emblem"/></svg>© {new Date().getFullYear()} {config.name}</span>
+  <span>Motorsport parts for everyone.</span>
+  {footLinks.length + social.length > 0 && <nav class="foot-links" aria-label="Footer">{[...footLinks, ...social].map(l => <a href={l.href}>{l.text}</a>)}</nav>}
+  <p class="foot-note">ZYNX Automotive is independent. Vehicle names are used only to say what a part fits.</p>
+</footer>

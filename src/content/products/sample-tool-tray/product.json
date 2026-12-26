@@ -1,0 +1,26 @@
+{
+  "slug": "sample-tool-tray",
+  "name": "Sample under-seat tool tray",
+  "vehicleType": "motorcycle",
+  "category": "luggage",
+  "fits": [
+    { "make": "Royal Enfield", "model": "Hunter 350", "years": "TBC" }
+  ],
+  "universal": false,
+  "price": 899,
+  "status": "available",
+  "useType": "road",
+  "options": {
+    "colour": ["Black"],
+    "material": ["PETG"]
+  },
+  "weightGrams": null,
+  "leadTimeDays": null,
+  "images": [],
+  "description": "A sample listing, to show how a part in stock looks. The price is made up.",
+  "inTheBox": ["1 tray", "2 straps"],
+  "toolsNeeded": ["None"],
+  "installSteps": ["Remove the seat.", "Set the tray in place and fasten the straps.", "Refit the seat and check that it locks."],
+  "featured": true,
+  "sample": true
+}

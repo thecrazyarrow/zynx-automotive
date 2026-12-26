@@ -1,13 +1,4 @@
-/* ZYNX Automotive : the quote page.
-
-   ===== CONTACT DETAILS: fill in at least one. Empty ones are left off the page. ===== */
-var ZYNX = {
-  email: '',        // 'hello@example.com'
-  whatsapp: '918129396482',   // country code first, digits only
-  instagram: '',    // the handle without the @
-  form: ''          // optional: a form service address. Requests then arrive without opening another app
-};
-
+/* ZYNX Automotive : the quote page. The contact details (window.ZYNX) are written into the page from src/config.mjs. */
 /* What happens when someone presses send:
      form set       sent in the background, a thank-you shows on the page
      whatsapp set   WhatsApp opens with the whole request written out

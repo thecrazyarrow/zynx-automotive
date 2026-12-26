@@ -1,0 +1,6 @@
+[
+  { "slug": "abs", "name": "ABS" },
+  { "slug": "petg", "name": "PETG" },
+  { "slug": "tpu", "name": "TPU" },
+  { "slug": "pla", "name": "PLA" }
+]

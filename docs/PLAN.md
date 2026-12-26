@@ -1,6 +1,6 @@
 # Build plan
 
-Phase 1 result. Nothing on the site has been changed. Phase 2 starts when the owner says so.
+Phases 1 and 2 are done. The store is built on the branch `claude/epic-pasteur-42nwan`; `main` is still the plain HTML site that is live.
 
 ## The approach
 
@@ -102,15 +102,17 @@ checks the exact position and style of every element at six sizes, and catches a
 
 ## Current scores
 
-Lighthouse, mobile, before any store work. Measured in a container with no graphics card, so the home page's 3D is drawn by the
-processor and its performance score is lower than a real phone's should be.
+Lighthouse, mobile, before any store work. Measured in a container with no graphics card. Traces show almost all of the
+home page's 1,060 ms is the processor standing in for one; with 3D off it is 0 ms and the score is 99. A real phone has not been measured.
 
 | Page | Performance | Accessibility | Best practices | SEO |
 |---|---|---|---|---|
 | Home | 76 (scripts block for 1,060 ms) | 95 (faded process steps are low contrast) | 100 | 100 |
 | Quote | 99 | 100 | 100 | 100 |
 
-The brief asks for 90+ everywhere. New pages should reach it. The home page needs its 3D start-up spread out, without changing how it looks.
+The brief asks for 90+ everywhere. New pages should reach it. On the home page, sharing the
+3D shapes between scenes and preparing the later scenes when the browser is idle saved about 130 ms of start-up in a trial, with every pixel the same.
+Worth doing in Phase 6, after a test on a real phone.
 
 ## Main risks
 

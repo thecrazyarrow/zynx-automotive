@@ -1,0 +1,26 @@
+{
+  "slug": "sample-switch-blank",
+  "name": "Sample dash switch blank",
+  "vehicleType": "motorcycle",
+  "category": "switch-and-dash-parts",
+  "fits": [
+    { "make": "Hero", "model": "Splendor", "years": "TBC" }
+  ],
+  "universal": false,
+  "price": 249,
+  "status": "made-to-order",
+  "useType": "road",
+  "options": {
+    "colour": ["Black", "Red"],
+    "material": ["ABS"]
+  },
+  "weightGrams": null,
+  "leadTimeDays": 7,
+  "images": [],
+  "description": "A sample listing, to show how a made to order part looks. The price and lead time are made up.",
+  "inTheBox": ["2 blanks"],
+  "toolsNeeded": [],
+  "installSteps": [],
+  "featured": false,
+  "sample": true
+}

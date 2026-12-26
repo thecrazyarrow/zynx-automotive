@@ -1,0 +1,24 @@
+{
+  "slug": "sample-trim-clips",
+  "name": "Sample trim clip set",
+  "vehicleType": "car",
+  "category": "interior-trim-and-clips",
+  "fits": [],
+  "universal": true,
+  "price": null,
+  "status": "coming-soon",
+  "useType": "road",
+  "options": {
+    "colour": ["Black"],
+    "material": ["TPU"]
+  },
+  "weightGrams": null,
+  "leadTimeDays": null,
+  "images": [],
+  "description": "A sample listing, to show how a part that fits any car looks.",
+  "inTheBox": ["10 clips"],
+  "toolsNeeded": [],
+  "installSteps": [],
+  "featured": false,
+  "sample": true
+}

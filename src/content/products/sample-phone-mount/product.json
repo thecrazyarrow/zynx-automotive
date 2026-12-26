@@ -1,0 +1,27 @@
+{
+  "slug": "sample-phone-mount",
+  "name": "Sample phone mount",
+  "vehicleType": "motorcycle",
+  "category": "mounts",
+  "fits": [
+    { "make": "Royal Enfield", "model": "Hunter 350", "years": "TBC" },
+    { "make": "Hero", "model": "Splendor", "years": "TBC" }
+  ],
+  "universal": false,
+  "price": null,
+  "status": "coming-soon",
+  "useType": "road",
+  "options": {
+    "colour": ["Black", "Grey"],
+    "material": ["PETG", "ABS"]
+  },
+  "weightGrams": null,
+  "leadTimeDays": null,
+  "images": [],
+  "description": "A sample listing, to show how a part that is not on sale yet looks.",
+  "inTheBox": [],
+  "toolsNeeded": [],
+  "installSteps": [],
+  "featured": true,
+  "sample": true
+}

@@ -1,0 +1,24 @@
+{
+  "slug": "sample-gauge-pod",
+  "name": "Sample 52 mm gauge pod",
+  "vehicleType": "car",
+  "category": "gauge-pods",
+  "fits": [],
+  "universal": true,
+  "price": 1299,
+  "status": "available",
+  "useType": "track",
+  "options": {
+    "colour": ["Black"],
+    "material": ["ABS", "PETG"]
+  },
+  "weightGrams": null,
+  "leadTimeDays": null,
+  "images": [],
+  "description": "A sample listing, to show how a track use only part looks. The price is made up.",
+  "inTheBox": [],
+  "toolsNeeded": ["Screwdriver"],
+  "installSteps": [],
+  "featured": true,
+  "sample": true
+}

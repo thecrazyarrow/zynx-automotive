@@ -1,0 +1,16 @@
+[
+  { "slug": "mounts", "vehicleType": "motorcycle", "name": "Mounts" },
+  { "slug": "covers-and-guards", "vehicleType": "motorcycle", "name": "Covers and guards" },
+  { "slug": "tail-tidies-and-plate-holders", "vehicleType": "motorcycle", "name": "Tail tidies and plate holders" },
+  { "slug": "switch-and-dash-parts", "vehicleType": "motorcycle", "name": "Switch and dash parts" },
+  { "slug": "fairings-and-body-panels", "vehicleType": "motorcycle", "name": "Fairings and body panels" },
+  { "slug": "luggage", "vehicleType": "motorcycle", "name": "Luggage" },
+  { "slug": "badges-and-trim", "vehicleType": "motorcycle", "name": "Badges and trim" },
+  { "slug": "interior-trim-and-clips", "vehicleType": "car", "name": "Interior trim and clips" },
+  { "slug": "gauge-pods", "vehicleType": "car", "name": "Gauge pods" },
+  { "slug": "phone-and-device-mounts", "vehicleType": "car", "name": "Phone and device mounts" },
+  { "slug": "ducts", "vehicleType": "car", "name": "Ducts" },
+  { "slug": "brackets", "vehicleType": "car", "name": "Brackets" },
+  { "slug": "discontinued-parts", "vehicleType": "car", "name": "Discontinued parts" },
+  { "slug": "track-accessories", "vehicleType": "car", "name": "Track accessories" }
+]

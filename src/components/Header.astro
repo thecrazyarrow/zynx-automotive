@@ -1,0 +1,23 @@
+---
+import { mainLinks, quoteLink } from '../lib/nav.mjs';
+const { current, home } = Astro.props;
+const here = href => home && href.startsWith('/#') ? href.slice(1) : href;      // on the home page, scroll instead of reloading
+const many = mainLinks.length > 2;                                              // a longer menu folds away on tablets too
+---
+<header class="bar">
+  <a class="brand" href={home ? '#top' : '/'} aria-label={home ? 'ZYNX Automotive, back to top' : 'ZYNX Automotive, home'}>
+    <svg class="logo" viewBox="0 0 528 439" aria-hidden="true"><use href="#zynx-logo"/></svg>
+  </a>
+  <nav class:list={['bar-nav', { many }]} aria-label="Main">
+    {mainLinks.map(l => <a class="bar-link" href={here(l.href)} aria-current={current === l.href ? 'page' : undefined}>{l.text}</a>)}
+    <button class="bar-link menu-open" type="button" aria-haspopup="dialog">Menu</button>
+    <a class="bar-link bar-cta" href={quoteLink.href} aria-current={current === quoteLink.href ? 'page' : undefined}>{quoteLink.text}</a>
+  </nav>
+</header>
+<dialog class="menu" aria-label="Menu">
+  <button class="bar-link menu-close" type="button">Close</button>
+  <nav aria-label="Menu">
+    {mainLinks.map(l => <a href={here(l.href)} aria-current={current === l.href ? 'page' : undefined}>{l.text}</a>)}
+    <a class="menu-quote" href={quoteLink.href} aria-current={current === quoteLink.href ? 'page' : undefined}>{quoteLink.text}</a>
+  </nav>
+</dialog>
