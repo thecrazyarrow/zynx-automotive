@@ -28,7 +28,7 @@ var ZYNX = {
   /* nowhere to send requests yet: say so before anyone starts typing */
   if (!ZYNX.form && !ZYNX.whatsapp && !ZYNX.email) {
     var note = document.createElement('p');
-    note.className = 'not-open'; note.textContent = "Quotes open soon. You can see what we'll ask for, but requests can't be sent yet.";
+    note.className = 'not-open'; note.textContent = "Quotes open soon. You can see what we’ll ask for, but requests can’t be sent yet.";
     form.before(note);
     button.disabled = true; button.textContent = 'Quotes open soon';
   }
@@ -40,6 +40,28 @@ var ZYNX = {
   }
   form.addEventListener('input', fill);
   fill();
+
+  /* ---------- what is wrong, said in words under the field ---------- */
+  var EMPTY = { machine: 'Add the make, model and year.', part: 'Give the part a name.', details: 'Tell us what the part should do.', name: 'Add your name.', email: 'Add your email address.' };
+  var boxes = [].slice.call(form.querySelectorAll('.field input[id], .field textarea[id]'));
+  form.noValidate = true;            // the browser's own bubbles stay on when this script is missing
+  function problem(box) {
+    if (box.required && !box.value.trim()) return EMPTY[box.id];
+    if (box.validity.typeMismatch) return box.type === 'email' ? 'This email looks incomplete.' : 'Start the link with https://';
+    return '';
+  }
+  function mark(box) {
+    var text = problem(box), id = box.id + '-wrong', note = document.getElementById(id);
+    if (!text) { if (note) note.remove(); box.removeAttribute('aria-invalid'); box.removeAttribute('aria-describedby'); return false; }
+    if (!note) { note = document.createElement('p'); note.id = id; note.className = 'wrong'; box.parentNode.append(note); }
+    note.textContent = text; box.setAttribute('aria-invalid', 'true'); box.setAttribute('aria-describedby', id);
+    return true;
+  }
+  form.addEventListener('input', function (e) {
+    if (!e.target.hasAttribute('aria-invalid')) return;
+    mark(e.target);
+    if (!form.querySelector('[aria-invalid]')) status.textContent = '';
+  });
 
   /* ---------- sending ---------- */
   var NAMES = { machine: 'Machine', part: 'Part', details: 'What it should do', quantity: 'How many', material: 'Material', have: 'I have', files: 'Files', name: 'Name', phone: 'Phone', email: 'Email' };
@@ -62,6 +84,8 @@ var ZYNX = {
     e.preventDefault();
     var data = new FormData(form), way = asMessage();
     if (data.get('_gotcha')) return;
+    var bad = boxes.filter(mark);
+    if (bad.length) { bad[0].focus(); return say(bad.length === 1 ? 'One thing to fix, marked above.' : bad.length + ' things to fix, marked above.'); }
     if (!ZYNX.form) {
       if (!way) return say('This form is not connected yet.');
       say('Opening ' + way.name + ' with your request written out. Nothing opened?', way);
@@ -78,13 +102,13 @@ var ZYNX = {
       if (!r.ok) throw new Error(r.status);
       var done = document.createElement('div'), h = document.createElement('h2'), p = document.createElement('p');
       done.className = 'sent';
-      h.textContent = "Got it. We'll take a look."; h.tabIndex = -1;
+      h.textContent = "Got it. We’ll take a look."; h.tabIndex = -1;
       p.className = 'lead'; p.textContent = 'Your request is in. The reply will go to ' + data.get('email') + '.';
       done.append(h, p); form.replaceWith(done); h.focus({ preventScroll: true });
       done.scrollIntoView({ block: 'center' });
     }).catch(function () {
       button.disabled = false;
-      say("That didn't send, but nothing you typed is lost.", way);
+      say("That didn’t send, but nothing you typed is lost.", way);
     });
   });
 })();

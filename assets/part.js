@@ -558,10 +558,10 @@
   /* ---------- go ---------- */
   try {
     var q = function (x) { return document.querySelector(x); };
-    var A = Scene(q('.hero-canvas'), true); if (!A) return;
+    var A = Scene(q('.hero-canvas'), true); if (!A) return root.classList.remove('gl');
     var B = Scene(q('.process-canvas'), true), C = Scene(q('.scale-canvas'), false);
-    if (!B || !C) return;
-    root.classList.add('gl');                       // switches the page to the 3D layout
+    if (!B || !C) return root.classList.remove('gl');
+    root.classList.add('gl');                       // the 3D layout. The page's head has already asked for it, so nothing jumps
     hero(A, q('.hero-run')); process(B, q('.process')); scale(C, q('.scale'));
   } catch (err) { root.classList.remove('gl'); console.warn('3D off:', err); }
 })();
