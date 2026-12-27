@@ -8,7 +8,7 @@ This repository is public. Send answers directly; private details are not to be 
 |---|---|---|
 | 1 | Hosting for the store. **Answered: Cloudflare, to be set up in the week of 28 December 2026.** | The current site stays where it is until the store is approved |
 | 2 | Materials. **Answered: ABS, PLA, PETG and TPU.** High temperature filaments come later. | Done on every page and in the quote form |
-| 3 | An error colour for forms, since the theme has none. Proposed: `#f0787e`, a light tint of the part's burgundy. | Cream text with a gold border, and no new colour |
+| 3 | An error colour for forms, since the theme has none. Proposed: `#f0787e`, a light tint of the part's burgundy. | Aqua words under the field and an aqua border, and no new colour |
 | 4 | Six sample products: visible on the public site, or only in previews? | Previews only |
 | 5 | `/custom` and the existing quote page do the same job. Merge them? | Yes: `/custom` keeps the quote page's design and gains the new fields; the old address forwards to it |
 | 6 | The home page already has one hero button, "How it's made". | "Shop Parts" and "Request a Custom Part" replace it in Phase 3; "How it's made" stays in the menu |

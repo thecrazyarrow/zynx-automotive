@@ -19,13 +19,13 @@ const { title, description, shareText = description, current = '', home = false,
   <meta property="og:description" content={shareText}>
   <meta property="og:site_name" content="ZYNX Automotive">
   <meta property="og:url" content={new URL(Astro.url.pathname.replace(/\/index\.html$/, '/'), Astro.site).href}>
-  <meta property="og:image" content={new URL('/assets/share.jpg', Astro.site).href}>
+  <meta property="og:image" content={new URL(asset('share.jpg'), Astro.site).href}>
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="A burgundy velocity stack being 3D printed, beside the words: Where did you get that?">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="theme-color" content="#0a0b0a">
-  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <meta name="theme-color" content="#000000">
+  <link rel="icon" href={asset('favicon.svg')} type="image/svg+xml">
   <link rel="preload" href="/assets/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/ibm-plex-mono-500.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href={asset('style.css')}>

@@ -1,6 +1,6 @@
 /* ZYNX Automotive : the look.
-   Black canvas, two colours: dark GREEN for the lines and structure, BURNT GOLD
-   for everything that matters. A warm cream keeps the text easy to read. */
+   Black canvas, two colours: AQUA for what matters and what you can press, AQUAMARINE
+   for drawings, structure and small technical notes. A cool white keeps the text easy to read. */
 
 /* The fonts, served from this site. Space Grotesk includes slashed zeros, which Google's copy leaves out.
    The fallback is Arial resized to match, so lines do not move when the real font arrives. */
@@ -9,21 +9,22 @@
 @font-face { font-family: 'Grotesk Fallback'; src: local('Arial'), local('Liberation Sans'), local('Roboto'); size-adjust: 111.9%; ascent-override: 88.0%; descent-override: 26.1%; line-gap-override: 0%; }
 
 :root {
-  --bg: #0a0b0a;          /* black */
-  --surface: #101211;     /* panels: a breath lighter than black */
-  --line: #1c3a26;        /* dark green hairlines */
-  --text: #f2eadc;        /* warm cream */
-  --muted: #939c96;       /* grey with a hint of green: secondary text */
-  --accent: #c9962e;      /* burnt gold: the highlight colour */
-  --accent-rgb: 201, 150, 46;
-  --green: #2f7a45;       /* dark green: lines, numbers, bullets, dots */
-  --green-rgb: 47, 122, 69;
+  --bg: #000;             /* black */
+  --surface: #06100f;     /* panels: a breath lighter than black */
+  --line: #17453b;        /* hairlines: aquamarine, turned right down */
+  --text: #eefbf8;        /* white with a hint of aquamarine */
+  --muted: #93a6a1;       /* grey with a hint of aquamarine: secondary text */
+  --accent: #00ffff;      /* aqua: the highlight colour */
+  --accent-rgb: 0, 255, 255;
+  --draw: #7fffd4;        /* aquamarine: drawings, outlines, the status dot, small technical notes */
+  --draw-rgb: 127, 255, 212;
+  --veil: rgba(0, 0, 0, 0.86);   /* see-through black: the top bar, and behind the phone menu */
   --bar: 80px;            /* height of the top bar */
   --wrap: 1200px;
   --gutter: clamp(16px, 4vw, 48px);
   --sans: 'Space Grotesk', 'Grotesk Fallback', 'Segoe UI', Arial, sans-serif;
   --mono: 'IBM Plex Mono', 'Space Grotesk', Consolas, monospace;
-  --edge: #3a5a45;        /* borders of things you can use: inputs, option buttons, panels */
+  --edge: #3b7a6b;        /* borders of things you can use: inputs, option buttons, panels */
   --corner: 8px;          /* inputs, option buttons, notices */
   --round: 999px;         /* buttons */
   --quick: 0.2s ease-out; /* colour changes on hover */
@@ -51,8 +52,8 @@ body::before {
   inset: 0;
   z-index: -1;
   background-image:
-    linear-gradient(rgba(var(--green-rgb), 0.12) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(var(--green-rgb), 0.12) 1px, transparent 1px);
+    linear-gradient(rgba(var(--draw-rgb), 0.075) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(var(--draw-rgb), 0.075) 1px, transparent 1px);
   background-size: 48px 48px;
   -webkit-mask-image: var(--fade);
   mask-image: var(--fade);
@@ -79,7 +80,7 @@ input:autofill, textarea:autofill { -webkit-text-fill-color: var(--text); box-sh
   justify-content: space-between;
   height: var(--bar);
   padding: 0 var(--side);
-  background: rgba(10, 11, 10, 0.86);
+  background: var(--veil);
   -webkit-backdrop-filter: blur(10px);
   backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--line);
@@ -102,7 +103,7 @@ input:autofill, textarea:autofill { -webkit-text-fill-color: var(--text); box-sh
   text-transform: uppercase;
   color: var(--muted);
 }
-.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); box-shadow: 0 0 12px rgba(var(--green-rgb), 0.8); }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--draw); box-shadow: 0 0 12px rgba(var(--draw-rgb), 0.8); }
 .lead { color: var(--muted); font-size: clamp(1.05rem, 1.6vw, 1.25rem); max-width: 38em; }
 .section-title {
   font-size: clamp(1.8rem, 4vw, 3rem);
@@ -129,7 +130,7 @@ section { padding-block: clamp(72px, 12vw, 160px); border-top: 1px solid var(--l
   height: auto;
   margin: clamp(72px, 11vw, 150px) auto 0;
   fill: none;
-  stroke: var(--green);
+  stroke: var(--draw);
   stroke-width: 0.6;
 }
 .hero .lead strong { color: var(--text); font-weight: 500; }
@@ -159,13 +160,13 @@ section { padding-block: clamp(72px, 12vw, 160px); border-top: 1px solid var(--l
 .hero-product { margin: 0; justify-self: end; width: 100%; max-width: 440px; }
 .hero-product figcaption, .code { font-family: var(--mono); font-weight: 500; font-size: 0.8rem; letter-spacing: 0.12em; text-transform: uppercase; }
 .hero-product figcaption { margin-top: 10px; text-align: center; color: var(--muted); }
-.code { color: var(--accent); margin-inline-end: 10px; }
+.code { color: var(--draw); margin-inline-end: 10px; }
 
 /* Technical drawings. Lines draw themselves in, then the measurements fade in.
    The hero one (.draw-now) starts straight away. */
 .drawing { display: block; width: 100%; overflow: visible; }
 .drawing .ln { fill: none; stroke: var(--text); stroke-width: 1.6; }
-.drawing .thin { stroke-width: 0.8; stroke: var(--green); }
+.drawing .thin { stroke-width: 0.8; stroke: var(--draw); }
 .drawing .mesh { stroke: var(--muted); }
 .drawing .dash { stroke-dasharray: 10 6 2 6; }
 .drawing .dim { fill: none; stroke: var(--accent); stroke-width: 1.2; }
@@ -205,7 +206,7 @@ section { padding-block: clamp(72px, 12vw, 160px); border-top: 1px solid var(--l
 .steps li:nth-child(3n) { border-inline-end: 0; }
 .steps li:nth-child(3n+1) { padding-inline-start: 0; }
 .steps li:nth-child(n+4) { border-top: 1px solid var(--line); }
-.num { font-family: var(--mono); font-weight: 500; font-size: 0.8rem; color: var(--accent); }
+.num { font-family: var(--mono); font-weight: 500; font-size: 0.8rem; color: var(--draw); }
 .steps h3 { font-size: 1.4rem; font-weight: 700; letter-spacing: -0.01em; margin-block: 10px 8px; }
 .steps p { color: var(--muted); }
 
@@ -214,16 +215,16 @@ section { padding-block: clamp(72px, 12vw, 160px); border-top: 1px solid var(--l
 .mats li { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) 11em; gap: 12px clamp(24px, 4vw, 64px); align-items: center; padding-block: clamp(20px, 2.6vw, 34px); border-bottom: 1px solid var(--line); }
 .mats h3 { font-size: clamp(2.6rem, 7vw, 6rem); font-weight: 700; letter-spacing: -0.04em; line-height: 1; }
 .mats p { color: var(--muted); font-size: 1.1rem; max-width: 24em; }
-.mats .how { font-family: var(--mono); font-weight: 500; font-size: 0.85rem; line-height: 1.7; color: var(--accent); }
+.mats .how { font-family: var(--mono); font-weight: 500; font-size: 0.85rem; line-height: 1.7; color: var(--draw); }
 
 /* ---------- machines: --s is the size of one millimetre, shared by every box ---------- */
 .machines .wrap { container-type: inline-size; }
 .machines .section-title { margin-bottom: 18px; }
 .rigs { --s: calc(86cqw / 1400); list-style: none; margin: clamp(40px, 5vw, 72px) 0 0; padding: 0; display: flex; align-items: flex-end; justify-content: space-between; }
 .rigs li { width: min-content; }
-.rigs svg { display: block; width: calc(var(--w) * var(--s)); height: auto; overflow: visible; fill: none; stroke: var(--green); stroke-width: 1.5; stroke-linejoin: round; }
+.rigs svg { display: block; width: calc(var(--w) * var(--s)); height: auto; overflow: visible; fill: none; stroke: var(--draw); stroke-width: 1.5; stroke-linejoin: round; }
 .rigs svg * { vector-effect: non-scaling-stroke; }
-.rigs .bed { fill: rgba(var(--green-rgb), 0.22); stroke: none; }
+.rigs .bed { fill: rgba(var(--draw-rgb), 0.14); stroke: none; }
 .rigs .back { stroke-dasharray: 4 5; opacity: 0.6; }
 .rigs li > div { margin-top: 22px; min-height: 5em; }
 .rigs h3 { font-size: 1.2rem; font-weight: 700; letter-spacing: -0.01em; line-height: 1.25; }
@@ -253,7 +254,7 @@ section { padding-block: clamp(72px, 12vw, 160px); border-top: 1px solid var(--l
 
 /* ---------- the founder's reason ---------- */
 .story .wrap { display: grid; grid-template-columns: minmax(0, 0.55fr) minmax(0, 1.45fr); gap: 32px clamp(24px, 5vw, 72px); }
-.story h2 { font-size: clamp(1.25rem, 1.8vw, 1.5rem); font-weight: 500; line-height: 1.3; color: var(--accent); padding-top: 0.5em; }
+.story h2 { font-size: clamp(1.25rem, 1.8vw, 1.5rem); font-weight: 500; line-height: 1.3; color: var(--draw); padding-top: 0.5em; }
 .story-text { display: grid; gap: 0.7em; font-size: clamp(1.7rem, 3vw, 2.7rem); font-weight: 500; letter-spacing: -0.025em; line-height: 1.16; text-wrap: pretty; }
 .story-text strong { font-weight: 700; color: var(--accent); }
 /* his words, in quotation marks that hang outside the text so the lines still start level */
@@ -275,7 +276,7 @@ section { padding-block: clamp(72px, 12vw, 160px); border-top: 1px solid var(--l
 .bar-cta { color: var(--accent); padding: 10px 16px; border: 1px solid var(--accent); border-radius: var(--round); letter-spacing: 0.12em; white-space: nowrap; transition: background var(--quick), color var(--quick); }
 .bar-cta:hover, .bar-cta[aria-current] { background: var(--accent); color: var(--bg); }
 .btn { display: inline-block; white-space: nowrap; box-shadow: 0 12px 30px -14px rgba(var(--accent-rgb), 0.7); padding: 17px 32px; border: 0; border-radius: var(--round); background: var(--accent); color: var(--bg); font: 700 1.1rem/1.2 var(--sans); text-decoration: none; cursor: pointer; transition: background var(--quick); }
-.btn:hover { background: var(--text); }
+.btn:hover { background: var(--draw); }
 .btn:disabled { opacity: 0.5; cursor: default; background: var(--accent); box-shadow: none; }
 .soon .btn { margin-top: 36px; }
 
@@ -316,9 +317,9 @@ section { padding-block: clamp(72px, 12vw, 160px); border-top: 1px solid var(--l
 .sent { border-top: 1px solid var(--line); padding-top: 28px; }
 .sent h2 { font-size: clamp(2.2rem, 4.6vw, 3.8rem); letter-spacing: -0.03em; line-height: 1.02; margin-bottom: 18px; }
 
-.sheet { position: sticky; top: 104px; box-shadow: 0 30px 70px -40px rgba(var(--green-rgb), 0.9); border: 1px solid var(--edge); background: var(--surface); }
+.sheet { position: sticky; top: 104px; box-shadow: 0 30px 70px -40px rgba(var(--draw-rgb), 0.4); border: 1px solid var(--edge); background: var(--surface); }
 .sheet-part { display: block; width: 100%; max-height: 42vh; padding: 20px; }
-.ghost-ln { fill: none; stroke: var(--green); stroke-width: 1.5; stroke-dasharray: 7 6; }
+.ghost-ln { fill: none; stroke: var(--draw); stroke-width: 1.5; stroke-dasharray: 7 6; }
 .ask path { fill: none; stroke: var(--accent); stroke-width: 1.2; }
 .ask text { fill: var(--accent); font: 500 17px var(--mono); text-anchor: middle; }
 .ask .big { font: 700 96px var(--sans); }
@@ -407,7 +408,6 @@ section { padding-block: clamp(72px, 12vw, 160px); border-top: 1px solid var(--l
 .gl .steps li.on { opacity: 1; }
 .gl .steps h3 { font-size: clamp(2rem, 4vw, 3.4rem); letter-spacing: -0.03em; line-height: 1.05; margin-block: 14px; }
 .gl .steps p { font-size: 1.15rem; max-width: 24em; }
-.gl .num { color: var(--accent); }
 
 .gl .scale { padding: 0; height: 320vh; }
 .gl .scale-pin { position: sticky; top: 0; height: 100vh; height: 100lvh; overflow: hidden; isolation: isolate; padding-top: clamp(100px, 14vh, 140px); }

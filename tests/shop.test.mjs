@@ -1,3 +1,4 @@
+import fs from 'node:fs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
@@ -77,4 +78,18 @@ test('a real build refuses samples in enquiry mode', () => {
   assert.equal(astro('coming-soon'), '');
   const published = load('enquiry').products.some(p => p.sample && p.published);
   if (published) assert.match(astro('enquiry'), /sample product/);
+});
+
+test('the colours match everywhere they are written twice', () => {
+  const read = f => fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8');
+  const css = read('public/assets/style.css'), part = read('public/assets/part.js');
+  const hex = name => { const h = css.match(new RegExp('--' + name + ': #([0-9a-f]+);'))[1]; return h.length === 3 ? [...h].map(c => c + c).join('') : h; };
+  const rgb = name => hex(name).match(/../g).map(x => parseInt(x, 16));
+  for (const [name, inPart] of [['text', 'WHITE'], ['accent', 'AQUA'], ['draw', 'MARINE']]) {
+    const shader = part.match(new RegExp(inPart + '=vec3\\(([^)]+)\\)'))[1].split(',').map(Number);
+    rgb(name).forEach((v, i) => assert.ok(Math.abs(v / 255 - shader[i]) < 0.002, `--${name} and ${inPart} in part.js`));
+  }
+  for (const name of ['accent', 'draw']) assert.equal(css.match(new RegExp('--' + name + '-rgb: ([^;]+);'))[1], rgb(name).join(', '), `--${name}-rgb`);
+  assert.match(read('src/layouts/Base.astro'), new RegExp('name="theme-color" content="#' + hex('bg') + '"'));
+  assert.match(read('public/assets/favicon.svg'), new RegExp('fill="#' + hex('accent') + '"'));
 });
