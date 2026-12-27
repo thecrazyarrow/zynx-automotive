@@ -6,7 +6,7 @@ export const mainLinks = ready([
   { href: '/shop', text: 'Shop' },
   { href: '/motorcycle', text: 'Motorcycle' },
   { href: '/car', text: 'Car' },
-  { href: '/#process', text: "How it's made" }
+  { href: '/#process', text: 'How it’s made' }
 ]);
 export const footLinks = ready([
   { href: '/materials', text: 'Materials' },

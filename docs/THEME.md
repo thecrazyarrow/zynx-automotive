@@ -18,7 +18,6 @@ structure, burnt gold only for what matters, and big tight headlines beside tech
 | `--accent` | `#c9962e` | the one highlight: key words, buttons, notices, focus ring |
 | `--green` | `#2f7a45` | drawing lines, status dot, wireframes. Not for new small text (step numbers use it only when 3D is off) |
 | `--edge` | `#3a5a45` | borders of inputs, option buttons and panels (4 uses) |
-| `--hint` | `#7d8680` | input placeholder text (1 use) |
 
 Text contrast (WCAG AA needs 4.5 for normal text):
 
@@ -27,7 +26,6 @@ Text contrast (WCAG AA needs 4.5 for normal text):
 | cream on black | 16.5 |
 | gold on black, black on gold | 7.4 |
 | muted on black / on surface | 7.0 / 6.7 |
-| placeholder on surface | 5.0 |
 | green on black | 3.7: large text and drawings only |
 | input border on surface | 2.4: under the 3.0 asked of control outlines |
 
@@ -42,9 +40,9 @@ Used only for form errors and the payment-failed page, always with words, never 
 | Font | Weights loaded | Used for |
 |---|---|---|
 | Space Grotesk (`--sans`) | 400, 500, 700 | everything |
-| IBM Plex Mono (`--mono`) | 400, 500 | labels, navigation, part codes, step numbers, footer, sheet headings |
+| IBM Plex Mono (`--mono`) | 500 | labels, navigation, part codes, step numbers, footer, sheet headings |
 
-Mono is for labels only, never for paragraphs. Both fonts include the ₹ sign (checked). Capitals with wide spacing (0.12 to 0.2em) are for mono labels only.
+Both are served from `public/assets/fonts/`, not from Google. Mono is for labels only, never for paragraphs. Both fonts include the ₹ sign (checked). Capitals with wide spacing (0.12 to 0.2em) are for mono labels only.
 
 ## Type sizes (measured)
 
@@ -65,24 +63,28 @@ Mono is for labels only, never for paragraphs. Both fonts include the ₹ sign (
 | Mono label | `.eyebrow` | 12.5 | 12.5 | 400 | 0.2em, capitals | 1.6 |
 | Mono small | `.foot`, `.sheet dt` | 12 | 12 | 400 | normal | 1.6 |
 
+Text under 14px is always weight 500. Numbers people read closely use slashed zeros. Apostrophes and quotation marks are curly,
+and opening quotation marks hang outside the text.
+
 Headlines end with a full stop or question mark, and usually turn one short phrase gold.
 
 ## Spacing and layout
 
 - Content width `--wrap` 1200px. Side margin `--gutter`: `clamp(16px, 4vw, 48px)`.
+- `--side` lines the header and footer up with the page content. Use it for anything that spans the full width.
 - Header height `--bar`: 80px; 70px at 640px and below; 56px on sideways phones.
 - Section padding, top and bottom: `clamp(72px, 12vw, 160px)`, with a 1px `--line` divider above each section.
   56px on sideways phones.
 - Gap under a section title: `clamp(28px, 4vw, 48px)`; 14 to 18px when a lead paragraph follows.
 - Two-column gap: `clamp(24px, 5vw, 72px)` (home), `clamp(32px, 6vw, 88px)` (quote).
-- Form gaps: 26px between fields, 10px from label to input, 10px between option buttons.
+- Form gaps: 36px between fields (an error message fits in the gap, so nothing moves), 10px from label to input, 10px between option buttons.
 - Background grid: 48px squares, green at 12%, fading out toward the edges. Fixed; does not scroll.
 
 ## Corners, borders, shadows
 
 - Fully round (`--round`, 999px): buttons, including the header button. `--corner`, 8px: inputs, option buttons, notices. 4px: anything in keyboard focus. Square: panels.
 - Borders are always 1px: `--line` for structure, `#3a5a45` for things you can use, `--accent` for notices and the header button.
-- No shadows. The only glow is the 8px green status dot (`0 0 12px`).
+- Shadows are tinted, never black: gold under the main button, green under panels and the menu, and the green glow on the status dot.
 - No gradients on interface parts.
 
 ## Components
@@ -94,6 +96,7 @@ Headlines end with a full stop or question mark, and usually turn one short phra
 | Header button | `.bar-cta` | mono capitals, gold text and border, round, 10 x 16px | hover and current page: solid gold |
 | Text input | `.quote input` | `--surface`, `#3a5a45` border, 8px corners, 16.8px text, 15 x 16px padding | focus: gold border plus focus ring |
 | Option button | `.picks` | like an input, 11 x 18px padding | hover: gold border. chosen: solid gold, black text |
+| Error | `.wrong` | gold words under the field saying what to fix, gold border on the field | |
 | Notice | `.not-open` | gold border and text, 8px corners, 16 x 20px | |
 | Panel | `.sheet` | `--surface`, `#3a5a45` border, square corners, rows split by hairlines | |
 | List row | `.mats li` | large name, muted text, gold mono notes, hairline below | |

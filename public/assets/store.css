@@ -7,13 +7,18 @@
 
 /* ---------- phone menu ---------- */
 .menu-open, .menu-close { display: none; min-height: 44px; padding: 0 4px; background: none; border: 0; cursor: pointer; }
-.menu { width: min(100vw, 420px); max-width: none; height: 100dvh; max-height: none; margin: 0 0 0 auto; padding: 0 var(--gutter) 32px; border: 0; border-left: 1px solid var(--line); background: var(--surface); color: var(--text); overscroll-behavior: contain; }
+.menu { width: min(100vw, 420px); max-width: none; height: 100dvh; max-height: none; margin: 0 0 0 auto; padding: 0 var(--gutter) 32px; border: 0; border-left: 1px solid var(--line); background: var(--surface); color: var(--text); overscroll-behavior: contain; box-shadow: -30px 0 90px rgba(var(--green-rgb), 0.28); }
 .menu::backdrop { background: rgba(10, 11, 10, 0.86); }
+/* the panel and the page behind it fade as one */
+.menu, .menu::backdrop { opacity: 0; transition: opacity var(--quick), display 0.2s allow-discrete, overlay 0.2s allow-discrete; }
+.menu[open], .menu[open]::backdrop { opacity: 1; }
+@starting-style { .menu[open], .menu[open]::backdrop { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .menu::backdrop { transition: none; } }
 .menu-close { display: block; margin: calc((var(--bar) - 44px) / 2) 0 calc((var(--bar) - 44px) / 2) auto; }
 .menu nav { display: grid; border-top: 1px solid var(--line); }
 .menu nav a { padding: 18px 0; border-bottom: 1px solid var(--line); font-size: 1.7rem; font-weight: 700; letter-spacing: -0.02em; line-height: 1.2; text-decoration: none; }
 .menu nav a:hover, .menu nav a[aria-current], .menu nav .menu-quote { color: var(--accent); }
-html:has(.menu[open]) { overflow: hidden; }
+html:has(.menu[open]) { overflow: hidden; scrollbar-gutter: stable; }     /* keeps the scrollbar's space, so the page does not jump */
 @media (max-width: 640px) { .js .bar-nav .menu-open { display: block; } }
 @media (max-width: 1000px) {
   .bar-nav.many .bar-link:not(.bar-cta, .menu-open) { display: none; }
