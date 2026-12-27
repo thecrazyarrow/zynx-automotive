@@ -42,7 +42,7 @@ Used only for form errors and the payment-failed page, always with words, never 
 | Space Grotesk (`--sans`) | 400, 500, 700 | everything |
 | IBM Plex Mono (`--mono`) | 500 | labels, navigation, part codes, step numbers, footer, sheet headings |
 
-Both are served from `public/assets/fonts/`, not from Google. Mono is for labels only, never for paragraphs. Both fonts include the ₹ sign (checked). Capitals with wide spacing (0.12 to 0.2em) are for mono labels only.
+Both are served from `public/assets/fonts/`, not from Google. Mono is for labels only, never for paragraphs. Space Grotesk has the ₹ sign and arrows; mono text borrows them from it. Capitals with wide spacing (0.12 to 0.2em) are for mono labels only.
 
 ## Type sizes (measured)
 
