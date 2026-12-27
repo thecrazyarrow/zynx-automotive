@@ -128,33 +128,33 @@
   var VS = `#version 300 es
   layout(location=0) in vec3 aPos; layout(location=1) in vec3 aNor; layout(location=2) in vec4 aUv; layout(location=3) in vec4 aInst;
   uniform mat4 uCam, uModel; uniform vec2 uShift;
-  out vec3 vP, vN, vL; out vec4 vUv; out float vGold;
+  out vec3 vP, vN, vL; out vec4 vUv; out float vMain;
   void main(){
     vec4 w = uModel * vec4(aPos, 1.0);
     w.xyz += aInst.xyz;
-    vP = w.xyz; vL = aPos; vUv = aUv; vGold = aInst.w;
+    vP = w.xyz; vL = aPos; vUv = aUv; vMain = aInst.w;
     vN = mat3(uModel) * aNor;
     gl_Position = uCam * w;
     gl_Position.xy += uShift * gl_Position.w;
   }`;
   var FS = `#version 300 es
   precision highp float;
-  in vec3 vP, vN, vL; in vec4 vUv; in float vGold; out vec4 o;
+  in vec3 vP, vN, vL; in vec4 vUv; in float vMain; out vec4 o;
   uniform vec3 uEye; uniform float uMode, uCut, uDraw, uMesh, uStress, uAlpha, uLight, uFade, uSimple, uPlastic, uNozzle, uSmooth, uHeat;
-  const vec3 CREAM=vec3(.95,.918,.863), GOLD=vec3(.79,.588,.18), GREEN=vec3(.185,.48,.27);
+  const vec3 WHITE=vec3(.933,.984,.973), AQUA=vec3(0.,1.,1.), MARINE=vec3(.498,1.,.831);   // the page's --text, --accent and --draw
   float hash(float x){ return fract(sin(x*127.1)*43758.5453); }
   float box(float a,float lo,float hi,float s){ return smoothstep(lo-s,lo+s,a)*(1.-smoothstep(hi-s,hi+s,a)); }
-  /* the studio: a big softbox, a thin strip, a warm floor glow, a green kick */
+  /* the studio: a big softbox, a thin strip, an aqua floor glow, an aquamarine kick */
   vec3 studio(vec3 d){
     float az = atan(d.x, d.z) + uLight, el = d.y;
     az = mod(az + 3.14159, 6.28318) - 3.14159;
     vec3 c = mix(vec3(.012,.014,.013), vec3(.075,.08,.076), smoothstep(-.6,1.,el));
-    c += CREAM * 2.3 * box(az,-1.5,-.72,.10) * box(el,-.35,.86,.12);
-    c += CREAM * 1.5 * box(az,.86,1.02,.05) * box(el,-.6,.9,.1);
-    c += CREAM * .75 * smoothstep(.72,.98,el);
-    c += GOLD * 1.5 * box(az,1.5,2.5,.25) * box(el,-.8,.45,.25);
-    c += GREEN * 1.1 * box(az,-2.7,-2.,.25) * box(el,-.7,.5,.25);
-    c += GOLD * .28 * smoothstep(-.35,-.95,el);
+    c += WHITE * 2.3 * box(az,-1.5,-.72,.10) * box(el,-.35,.86,.12);
+    c += WHITE * 1.5 * box(az,.86,1.02,.05) * box(el,-.6,.9,.1);
+    c += WHITE * .75 * smoothstep(.72,.98,el);
+    c += AQUA * 1.15 * box(az,1.5,2.5,.25) * box(el,-.8,.45,.25);
+    c += MARINE * .5 * box(az,-2.7,-2.,.25) * box(el,-.7,.5,.25);
+    c += AQUA * .2 * smoothstep(-.35,-.95,el);
     return c;
   }
   /* printed plastic: soft light, a satin sheen, and a ridge for every layer.
@@ -176,22 +176,22 @@
     n = normalize(n + vec3(.0,.25,.0)*(1.-smoothstep(.0,.022,seam))*(hash(floor(row)+7.)-.5)*keep*(1.-flat_));
     float s=sin(uLight), c=cos(uLight);
     vec3 key=normalize(vec3(-.75*c-.55*s,.72,.55*c-.75*s)), rim=normalize(vec3(.95,.15,-.25)), kick=normalize(vec3(-.8,-.25,-.55));
-    vec3 light = CREAM*1.3*pow(clamp(dot(n,key)*.7+.3,0.,1.),2.1)
-               + vec3(1.,.80,.50)*.5*pow(clamp(dot(n,rim)*.7+.3,0.,1.),2.6)
-               + GREEN*.8*pow(clamp(dot(n,kick)*.7+.3,0.,1.),2.) + vec3(.035,.038,.036);
-    vec3 col = mix(FILAMENT2, FILAMENT, vGold)*batch*light*groove;
+    vec3 light = WHITE*1.3*pow(clamp(dot(n,key)*.7+.3,0.,1.),2.1)
+               + WHITE*.5*pow(clamp(dot(n,rim)*.7+.3,0.,1.),2.6)
+               + MARINE*.36*pow(clamp(dot(n,kick)*.7+.3,0.,1.),2.) + vec3(.035,.038,.036);
+    vec3 col = mix(FILAMENT2, FILAMENT, vMain)*batch*light*groove;
     float fr = .045+.10*sm+.5*pow(1.-clamp(dot(n,V),0.,1.),5.);
     vec3 H1=normalize(key+V), H2=normalize(rim+V);
-    col += CREAM*(pow(max(dot(n,H1),0.),mix(42.,150.,sm))*mix(.75,1.3,sm)*mix(1.,.6,vGold) + pow(max(dot(n,H2),0.),30.)*mix(.4,.12,vGold))*groove;
+    col += WHITE*(pow(max(dot(n,H1),0.),mix(42.,150.,sm))*mix(.75,1.3,sm)*mix(1.,.6,vMain) + pow(max(dot(n,H2),0.),30.)*mix(.4,.12,vMain))*groove;
     vec3 up = normalize(cross(N, normalize(vec3(-vL.z,0,vL.x)+1e-5)));
     vec3 shine = (studio(reflect(-V,n)) + studio(reflect(-V,normalize(n+up*.13))) + studio(reflect(-V,normalize(n-up*.13))))/3.;
     vec3 cell = floor(vL*95.);                                 // metal flake: tiny mirrors, each tilted its own way
     float glint = pow(fract(sin(dot(cell,vec3(127.1,311.7,74.7)))*43758.5453),14.)*(1.-smoothstep(.5,1.4,length(fwidth(vL*95.))));
     shine = mix(shine, vec3(dot(shine,vec3(.34))), .8);         // white light only, or the red turns orange
-    col += vGold*SHEEN*pow(shine,vec3(1.25))*(.80+2.2*glint)*groove;
+    col += vMain*SHEEN*pow(shine,vec3(1.25))*(.80+2.2*glint)*groove;
     vec3 coat = studio(reflect(-V,n));
-    coat = mix(coat, vec3(dot(coat,vec3(.34))), .85*vGold);
-    col += coat*(fr+.03)*mix(1.,.55,vGold)*groove;
+    coat = mix(coat, vec3(dot(coat,vec3(.34))), .85*vMain);
+    col += coat*(fr+.03)*mix(1.,.55,vMain)*groove;
     return col;
   }
   float grid(float x){ float w = fwidth(x)*1.1; return 1.-smoothstep(0., w, abs(fract(x-.5)-.5)); }
@@ -207,7 +207,7 @@
       float d = noise(q)*.55 + noise(q*2.3+5.)*.3 + noise(q*4.9)*.15;
       float a = smoothstep(.38,.80,d) * (1.-smoothstep(uCut-.7,uCut,vL.y)) * smoothstep(0.,.25,vL.y);
       a *= pow(abs(dot(normalize(vN),normalize(uEye-vP))),1.5)*uAlpha;
-      o = vec4(mix(vec3(.80,.86,.80),CREAM,.4)*a*.34, a*.34);
+      o = vec4(mix(vec3(.80,.88,.86),WHITE,.4)*a*.34, a*.34);
       return;
     }
     if (uMode > 1.5) {                                  // SALT
@@ -218,10 +218,10 @@
       vec3 b = normalize(vN); if (dot(b,uEye-vP) < 0.) b = -b;
       vec3 n = normalize(b + (vec3(noise(q),noise(q+9.),noise(q+21.))-.5)*1.1*fine + (vec3(noise(vL*5.),0.,noise(vL*5.+4.))-.5)*.35);
       float l = pow(clamp(dot(n,normalize(vec3(-.6,.75,.5)))*.6+.4,0.,1.),1.6);
-      vec3 c = vec3(.80,.78,.73)*(.62+.5*g)*l + GREEN*.10*clamp(-n.x,0.,1.);
-      c += CREAM*pow(hash3(floor(q)+3.),40.)*1.3*fine;  // the odd crystal catches the light
+      vec3 c = vec3(.76,.79,.78)*(.62+.5*g)*l + MARINE*.05*clamp(-n.x,0.,1.);
+      c += WHITE*pow(hash3(floor(q)+3.),40.)*1.3*fine;  // the odd crystal catches the light
       float core = exp(-pow(vP.x/.85,2.))*exp(-pow((vP.y-1.2)/1.05,2.));
-      c = mix(c, c*vec3(1.,.50,.20)+vec3(.55,.17,.02)*core, uHeat*(.25+.75*core));
+      c = mix(c, c*vec3(1.,.36,.12)+vec3(.62,.12,.01)*core, uHeat*(.25+.75*core));
       c = pow(c/(1.+c*.42), vec3(1./2.2));
       o = vec4(c,1.); return;
     }
@@ -242,7 +242,7 @@
         for (int k=-3;k<=3;k++) c += studio(reflect(-V, normalize(N + along*(float(k)*.055 + cutmark*.07))));
         c /= 7.;
       }
-      vec3 tint = mix(vec3(.62,.62,.60), vec3(1.,.66,.26), vGold);
+      vec3 tint = mix(vec3(.55,.58,.58), vec3(.90,.95,.95), vMain);     // the hot end, and a plated steel nozzle
       c *= mix(tint, vec3(1), pow(1.-nv,5.)) * vUv.w;
       }
       if (uPlastic > .5 && vL.y < .21) {                               // four bolt holes in the flange
@@ -250,12 +250,12 @@
         float d = length(vec2(r-.715, a*1.5708*r));
         if (vL.y > .19 || vL.y < .01) {
           c *= smoothstep(.052,.058,d);
-          c += CREAM*.45*(1.-smoothstep(.0,.008,abs(d-.064)))*(1.-uSimple);
+          c += WHITE*.45*(1.-smoothstep(.0,.008,abs(d-.064)))*(1.-uSimple);
         }
       }
       if (uPlastic > .5) {                              // the newest layer is still molten, hottest just behind the nozzle
         float behind = fract(uNozzle - vUv.x);
-        c += vec3(1.,.42,.08) * exp(-(uCut - vL.y)*26.) * (.22 + 3.2*exp(-behind*7.));
+        c += vec3(1.,.17,.03) * exp(-(uCut - vL.y)*26.) * (.22 + 3.2*exp(-behind*7.));
       }
       c = c/(1.+c*.42);
       c = pow(c, vec3(1./2.2));
@@ -270,9 +270,9 @@
     float mesh = max(grid(vUv.x*48.), grid(vUv.y*11.));
     float load = exp(-pow((vL.y-.3)/.42,2.)) + .55*exp(-pow((vL.y-2.36)/.16,2.));
     load *= .72+.28*cos(vUv.x*25.133);
-    vec3 heat = mix(GREEN*1.25, GOLD*1.25, clamp(load*1.25,0.,1.));
-    vec3 c = CREAM * max(sil, edge*.75) * uDraw * .85;
-    c += mix(GREEN, heat, uStress) * mesh * uMesh * .4;
+    vec3 heat = mix(MARINE*.8, AQUA*1.3, clamp(load*1.25,0.,1.));   // where the load goes: aquamarine up to bright aqua
+    vec3 c = WHITE * max(sil, edge*.75) * uDraw * .85;
+    c += mix(MARINE*1.15, heat, uStress) * mesh * uMesh * .4;
     c += heat * uStress * uMesh * load * .13;
     c *= uAlpha;
     o = vec4(c, max(max(c.r,c.g),c.b)*.6);
